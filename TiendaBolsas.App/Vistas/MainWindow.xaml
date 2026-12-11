@@ -15,7 +15,9 @@
         <Border Background="{StaticResource Sidebar}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,24,16,26">
-                    <Image Source="/Recursos/logo.png" Width="40" Height="40"/>
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#14FFFFFF" ClipToBounds="True">
+                        <Image Source="{Binding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding NombreTienda}" Foreground="White" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
                         <TextBlock Text="Punto de venta" Foreground="{StaticResource SidebarTexto}" FontSize="11.5"/>

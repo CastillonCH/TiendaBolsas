@@ -31,6 +31,11 @@ public class CatalogoPdfService(IDbContextFactory<AppDbContext> factory, IRutasA
 
                 page.Header().PaddingBottom(12).Row(row =>
                 {
+                    if (File.Exists(rutas.RutaLogo))
+                    {
+                        try { row.ConstantItem(60).Height(60).Image(File.ReadAllBytes(rutas.RutaLogo)).FitArea(); row.ConstantItem(12); }
+                        catch { /* logo dañado: se omite */ }
+                    }
                     row.RelativeItem().Column(col =>
                     {
                         col.Item().Text(string.IsNullOrWhiteSpace(config.NombreComercial) ? config.RazonSocial : config.NombreComercial)
