@@ -1,0 +1,182 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,28">
+            <!-- Encabezado -->
+            <Grid Margin="0,0,0,22">
+                <StackPanel>
+                    <TextBlock Text="{Binding Saludo}" Style="{StaticResource H1}"/>
+                    <TextBlock Text="Este es el resumen de tu tienda hoy." Style="{StaticResource Secundario}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Revisar inventario" a:Ayuda.Icono="&#xE7B8;" Command="{Binding IrAInventarioCommand}" Margin="0,0,10,0"/>
+                    <Button Content="Nueva venta  (F2)" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE7BF;" Command="{Binding IrAVenderCommand}" Padding="18,10"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- KPIs -->
+            <UniformGrid Columns="4" Margin="-8,0,-8,0">
+                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Ventas de hoy" Style="{StaticResource Secundario}"/>
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource PrimarioClaro}" HorizontalAlignment="Right">
+                                <TextBlock Text="&#xE7BF;" Style="{StaticResource Icono}" Foreground="{StaticResource Primario}" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Resumen.VentasHoy, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding Resumen.CantidadVentasHoy, StringFormat={}{0} ventas realizadas}" Style="{StaticResource Secundario}" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Ventas del mes" Style="{StaticResource Secundario}"/>
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource InfoClaro}" HorizontalAlignment="Right">
+                                <TextBlock Text="&#xE9D9;" Style="{StaticResource Icono}" Foreground="{StaticResource Info}" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Resumen.VentasMes, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock Style="{StaticResource Secundario}" FontSize="12"
+                                   Text="{Binding Resumen.UtilidadHoy, StringFormat=Ganancia estimada hoy: S/ {0:N2}}"
+                                   Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Por cobrar (fiado)" Style="{StaticResource Secundario}"/>
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource AdvertenciaClaro}" HorizontalAlignment="Right">
+                                <TextBlock Text="&#xE716;" Style="{StaticResource Icono}" Foreground="{StaticResource Advertencia}" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Resumen.DeudaPorCobrar, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock Text="Créditos de clientes" Style="{StaticResource Secundario}" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Alertas" Style="{StaticResource Secundario}"/>
+                            <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource PeligroClaro}" HorizontalAlignment="Right">
+                                <TextBlock Text="&#xE7BA;" Style="{StaticResource Icono}" Foreground="{StaticResource Peligro}" HorizontalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Resumen.ProductosStockBajo, StringFormat={}{0} con stock bajo}" Style="{StaticResource H2}" Margin="0,8,0,2"/>
+                        <TextBlock Text="{Binding Resumen.ComprobantesPendientes, StringFormat={}{0} comprobantes por enviar}" Style="{StaticResource Secundario}" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <!-- Gráfico de la semana -->
+                    <Border Style="{StaticResource Tarjeta}">
+                        <StackPanel>
+                            <TextBlock Text="Ventas de los últimos 7 días" Style="{StaticResource H3}"/>
+                            <ItemsControl ItemsSource="{Binding Semana}" Margin="0,16,0,0" Height="190">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="8,0">
+                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Dia, StringFormat=ddd dd}" HorizontalAlignment="Center"
+                                                       Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,6,0,0"/>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Total, StringFormat={}{0:N0}}" HorizontalAlignment="Center"
+                                                       FontSize="11" Foreground="{StaticResource TextoSecundario}" Margin="0,0,0,4"/>
+                                            <Grid>
+                                                <Border VerticalAlignment="Bottom" CornerRadius="6,6,2,2" Background="{StaticResource Primario}" MaxWidth="46">
+                                                    <Border.Height>
+                                                        <MultiBinding Converter="{StaticResource AnchoBarra}" ConverterParameter="140">
+                                                            <Binding Path="Total"/>
+                                                            <Binding Path="DataContext.MaximoDia" RelativeSource="{RelativeSource AncestorType=ItemsControl}"/>
+                                                        </MultiBinding>
+                                                    </Border.Height>
+                                                </Border>
+                                            </Grid>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Últimas ventas -->
+                    <Border Style="{StaticResource Tarjeta}" Margin="0,16,0,0" Padding="0">
+                        <StackPanel>
+                            <TextBlock Text="Últimas ventas" Style="{StaticResource H3}" Margin="18,16,18,10"/>
+                            <DataGrid ItemsSource="{Binding UltimasVentas}" HeadersVisibility="Column" MaxHeight="360">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Hora" Binding="{Binding Fecha, StringFormat=dd/MM HH:mm}" Width="90"/>
+                                    <DataGridTextColumn Header="Comprobante" Binding="{Binding NumeroCompleto}" Width="130"/>
+                                    <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente.Nombre}" Width="*"/>
+                                    <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=S/ {0:N2}}" Width="100"/>
+                                    <DataGridTemplateColumn Header="SUNAT" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Insignia}" Background="{Binding Comprobante.Estado, Converter={StaticResource EstadoFondo}, FallbackValue={StaticResource Fondo}}">
+                                                    <TextBlock Text="{Binding Comprobante.Estado, FallbackValue=Interno}" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="{Binding Comprobante.Estado, Converter={StaticResource EstadoTexto}, FallbackValue={StaticResource TextoSecundario}}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="Aún no hay ventas. ¡Haz la primera desde el punto de venta!" Style="{StaticResource Secundario}" Margin="18,6,18,18"
+                                       Visibility="{Binding UltimasVentas.Count, Converter={StaticResource VisibleSi}, ConverterParameter=inv}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Stock bajo -->
+                <Border Grid.Column="2" Style="{StaticResource Tarjeta}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Productos por reponer" Style="{StaticResource H3}"/>
+                        <TextBlock Text="Stock en o debajo del mínimo" Style="{StaticResource Secundario}" FontSize="12" Margin="0,2,0,12"/>
+                        <ItemsControl ItemsSource="{Binding StockBajo}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="42" Height="42" CornerRadius="10" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                            <Grid>
+                                                <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" FontWeight="Bold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=100}" Stretch="UniformToFill"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding StockMinimo, StringFormat=Mínimo: {0:N0} und}" Style="{StaticResource Secundario}" FontSize="11.5"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Style="{StaticResource Insignia}" Background="{StaticResource PeligroClaro}">
+                                            <TextBlock Text="{Binding StockUnidades, StringFormat={}{0:N0} und}" Foreground="{StaticResource Peligro}" FontWeight="Bold" FontSize="12"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Visibility="{Binding StockBajo.Count, Converter={StaticResource VisibleSi}, ConverterParameter=inv}" Margin="0,10">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Icono}" FontSize="28" Foreground="{StaticResource Exito}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Todo el stock está en orden" Style="{StaticResource Secundario}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

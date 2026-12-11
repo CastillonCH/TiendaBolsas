@@ -1,0 +1,158 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.CatalogoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <DockPanel Margin="28,22,28,24">
+        <!-- Barra de herramientas -->
+        <Grid DockPanel.Dock="Top">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged, Delay=200}" a:Ayuda.Icono="&#xE721;"
+                     a:Ayuda.Placeholder="Buscar producto, medida, color, material..."/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+                <RadioButton Style="{StaticResource Chip}" Margin="0,0,6,0" IsChecked="{Binding VistaTarjetas}" GroupName="Vista" ToolTip="Ver como tarjetas con foto">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xF0E2;" Style="{StaticResource Icono}" FontSize="13" Margin="0,0,6,0"/>
+                        <TextBlock Text="Tarjetas"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Margin="0,0,14,0" IsChecked="{Binding VistaTarjetas, Converter={StaticResource Invertir}}" GroupName="Vista" ToolTip="Ver como lista">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8FD;" Style="{StaticResource Icono}" FontSize="13" Margin="0,0,6,0"/>
+                        <TextBlock Text="Lista"/>
+                    </StackPanel>
+                </RadioButton>
+                <CheckBox Content="Ver inactivos" IsChecked="{Binding MostrarInactivos}" Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Content="Categorías" a:Ayuda.Icono="&#xE8EC;" Command="{Binding CategoriasCommand}" Margin="0,0,8,0"
+                        Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+                <Button Content="Catálogo PDF" a:Ayuda.Icono="&#xEA90;" Command="{Binding ExportarPdfCommand}" Margin="0,0,8,0"
+                        ToolTip="Genera un PDF con fotos y precios para enviar por WhatsApp"/>
+                <Button Content="Nuevo producto" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE710;" Command="{Binding NuevoCommand}"
+                        Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid DockPanel.Dock="Top" Margin="0,14,0,8">
+            <ListBox Style="{StaticResource ListaChips}" ItemsSource="{Binding Categorias}" SelectedItem="{Binding CategoriaSeleccionada}" Margin="0,0,160,0"/>
+            <TextBlock Text="{Binding TotalProductos, StringFormat={}{0} productos}" Style="{StaticResource Secundario}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0"/>
+        </Grid>
+
+        <Grid>
+            <!-- Tarjetas -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding VistaTarjetas, Converter={StaticResource VisibleSi}}" Margin="0,0,-10,0" Padding="0,0,10,0">
+                <ItemsControl ItemsSource="{Binding Productos}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="250" Margin="0,0,18,18" Background="{StaticResource Superficie}" CornerRadius="16"
+                                    BorderBrush="{StaticResource Borde}" BorderThickness="1" Effect="{StaticResource Sombra}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Activo}" Value="False">
+                                                <Setter Property="Opacity" Value="0.55"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <Border Height="170" CornerRadius="15,15,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                        <Grid>
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" FontSize="44" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="Sin foto" Foreground="White" Opacity="0.75" FontSize="11" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=400}" Stretch="UniformToFill"/>
+                                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" CornerRadius="8" Padding="8,3" Background="#E6FFFFFF">
+                                                <TextBlock Text="{Binding Categoria.Nombre}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Texto}"/>
+                                            </Border>
+                                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" CornerRadius="8" Padding="8,3">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#CC0F172A"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding StockBajo}" Value="True">
+                                                                <Setter Property="Background" Value="{StaticResource Peligro}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding StockUnidades, StringFormat=Stock {0:N0}}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Margin="14,12,14,14">
+                                        <TextBlock Text="{Binding Codigo}" Style="{StaticResource Secundario}" FontSize="11"/>
+                                        <TextBlock Text="{Binding Nombre}" FontWeight="Bold" FontSize="14.5" TextTrimming="CharacterEllipsis" Margin="0,1,0,2"/>
+                                        <TextBlock Style="{StaticResource Secundario}" FontSize="12" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                            <Run Text="{Binding Medida, Mode=OneWay}"/> · <Run Text="{Binding Color, Mode=OneWay}"/> · <Run Text="{Binding Material, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <Border Background="{StaticResource SuperficieAlterna}" CornerRadius="10" Padding="10,6" Margin="0,10,0,0">
+                                            <ItemsControl ItemsSource="{Binding Presentaciones}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,3">
+                                                            <TextBlock Text="{Binding}" FontSize="12"/>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                                <TextBlock Text="{Binding PrecioMayor, StringFormat=may. {0:N2}}" FontSize="11" Foreground="{StaticResource Advertencia}"
+                                                                           Margin="0,0,8,0" VerticalAlignment="Center"
+                                                                           Visibility="{Binding CantidadMayor, Converter={StaticResource VisibleSi}}"/>
+                                                                <TextBlock Text="{Binding PrecioMenor, StringFormat=S/ {0:N2}}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Primario}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0" HorizontalAlignment="Right"
+                                                    Visibility="{Binding DataContext.EsAdmin, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleSi}}">
+                                            <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE7E8;" Margin="0,0,6,0" ToolTip="Activar / desactivar"
+                                                    Command="{Binding DataContext.CambiarEstadoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <Button Content="Editar" a:Ayuda.Icono="&#xE70F;" Padding="12,7"
+                                                    Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Lista -->
+            <Border Style="{StaticResource Tarjeta}" Padding="0" Visibility="{Binding VistaTarjetas, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
+                <DataGrid ItemsSource="{Binding Productos}" SelectedItem="{Binding Seleccionado}" RowHeight="52" MouseDoubleClick="Lista_DobleClic">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="" Width="64">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Width="40" Height="40" CornerRadius="8" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=100}" Stretch="UniformToFill"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="80"/>
+                        <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="2*"/>
+                        <DataGridTextColumn Header="Categoría" Binding="{Binding Categoria.Nombre}" Width="*"/>
+                        <DataGridTextColumn Header="Medida" Binding="{Binding Medida}" Width="90"/>
+                        <DataGridTextColumn Header="Color" Binding="{Binding Color}" Width="100"/>
+                        <DataGridTextColumn Header="Stock (und)" Binding="{Binding StockUnidades, StringFormat=N0}" Width="100"/>
+                        <DataGridTextColumn Header="Costo und." Binding="{Binding CostoUnitario, StringFormat=N3}" Width="90"/>
+                        <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="70"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

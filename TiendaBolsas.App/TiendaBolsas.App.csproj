@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>TiendaBolsas</AssemblyName>
+    <RootNamespace>TiendaBolsas.App</RootNamespace>
+    <ApplicationIcon>Recursos\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TiendaBolsas.Core\TiendaBolsas.Core.csproj" />
+    <ProjectReference Include="..\TiendaBolsas.Data\TiendaBolsas.Data.csproj" />
+    <ProjectReference Include="..\TiendaBolsas.Sunat\TiendaBolsas.Sunat.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Recursos\app.ico" />
+    <Resource Include="Recursos\logo.png" />
+  </ItemGroup>
+</Project>
