@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="TiendaBolsas.Core/TiendaBolsas.Core.csproj" />
+    <Project Path="TiendaBolsas.Data/TiendaBolsas.Data.csproj" />
+    <Project Path="TiendaBolsas.Sunat/TiendaBolsas.Sunat.csproj" />
+    <Project Path="TiendaBolsas.App/TiendaBolsas.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="TiendaBolsas.Tests/TiendaBolsas.Tests.csproj" />
+  </Folder>
+</Solution>
