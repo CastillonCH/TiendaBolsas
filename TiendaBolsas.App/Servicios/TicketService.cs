@@ -27,6 +27,8 @@ public class TicketService(IConfiguracionService configuracion)
             FontFamily = new FontFamily("Consolas"), FontSize = 11, Background = Brushes.White, Foreground = Brushes.Black, TextAlignment = TextAlignment.Left
         };
 
+        if (Logo.EsPersonalizado)
+            doc.Blocks.Add(new BlockUIContainer(new Image { Source = Logo.Obtener(), Width = 90, Height = 90, Stretch = Stretch.Uniform }));
         Parrafo(doc, string.IsNullOrWhiteSpace(c.NombreComercial) ? c.RazonSocial : c.NombreComercial, 14, true, TextAlignment.Center);
         if (!string.IsNullOrWhiteSpace(c.NombreComercial)) Parrafo(doc, c.RazonSocial, 10, false, TextAlignment.Center);
         Parrafo(doc, $"RUC {c.Ruc}", 11, true, TextAlignment.Center);

@@ -33,6 +33,7 @@ public interface IDialogos
     (decimal Monto, MedioPago Medio, string? Nota)? PedirAbono(Cliente cliente);
     (decimal Monto, string Concepto)? PedirMovimientoCaja(bool ingreso);
     (string Actual, string Nueva)? PedirCambioPassword();
+    string? PedirNuevaPassword(string motivo);
 }
 
 public class ServicioDialogos(IServiceProvider sp) : IDialogos
@@ -193,7 +194,7 @@ public class ServicioDialogos(IServiceProvider sp) : IDialogos
             new Campo("login", "Usuario (para ingresar)") { Valor = u.Login, Obligatorio = true, Medio = true },
             new Campo("rol", "Rol", TipoCampo.Opciones) { Opciones = Enum.GetValues<RolUsuario>(), Valor = u.Id == 0 ? RolUsuario.Vendedor : u.Rol, Medio = true,
                 TextoOpcion = o => (string)conv.Convert(o, typeof(string), null, System.Globalization.CultureInfo.CurrentCulture) },
-            new Campo("pass", u.Id == 0 ? "Contraseña" : "Nueva contraseña (opcional)", TipoCampo.Password) { Obligatorio = u.Id == 0, Ayuda = "Mínimo 6 caracteres." },
+            new Campo("pass", u.Id == 0 ? "Contraseña" : "Nueva contraseña (opcional)", TipoCampo.Password) { Obligatorio = u.Id == 0, Ayuda = "Mínimo 8 caracteres, con letras y números." },
             new Campo("activo", "Usuario activo", TipoCampo.Check) { Valor = u.Id == 0 || u.Activo }
         };
         var f = new FormularioWindow(u.Id == 0 ? "Nuevo usuario" : "Editar usuario", "El vendedor no ve utilidades, compras, reportes ni configuración.", campos, async v =>
@@ -253,13 +254,25 @@ public class ServicioDialogos(IServiceProvider sp) : IDialogos
         var campos = new[]
         {
             new Campo("actual", "Contraseña actual", TipoCampo.Password) { Obligatorio = true },
-            new Campo("nueva", "Nueva contraseña", TipoCampo.Password) { Obligatorio = true, Ayuda = "Mínimo 6 caracteres." },
+            new Campo("nueva", "Nueva contraseña", TipoCampo.Password) { Obligatorio = true, Ayuda = "Mínimo 8 caracteres, con letras y números." },
             new Campo("repetir", "Repite la nueva contraseña", TipoCampo.Password) { Obligatorio = true }
         };
         var f = new FormularioWindow("Cambiar contraseña", null, campos,
             v => Task.FromResult((string?)v["nueva"] != (string?)v["repetir"] ? "Las contraseñas no coinciden." : null), "Cambiar", 360);
         if (f.ShowDialog() != true) return null;
         return ((string)f.Valores["actual"]!, (string)f.Valores["nueva"]!);
+    }
+
+    public string? PedirNuevaPassword(string motivo)
+    {
+        var campos = new[]
+        {
+            new Campo("nueva", "Nueva contraseña", TipoCampo.Password) { Obligatorio = true, Ayuda = "Mínimo 8 caracteres, con letras y números." },
+            new Campo("repetir", "Repite la nueva contraseña", TipoCampo.Password) { Obligatorio = true }
+        };
+        var f = new FormularioWindow("Cambiar contraseña", motivo, campos,
+            v => Task.FromResult(VistasModelo.LoginViewModel.ValidarPassword((string)v["nueva"]!, (string)v["repetir"]!)), "Guardar y entrar", 380);
+        return f.ShowDialog() == true ? (string)f.Valores["nueva"]! : null;
     }
 
     private static string? NullSiVacio(object? v) => v is string s && !string.IsNullOrWhiteSpace(s) ? s.Trim() : null;

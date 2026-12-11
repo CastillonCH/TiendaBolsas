@@ -19,4 +19,5 @@ public class RutasApp : IRutasApp
     public string CarpetaImagenes => Path.Combine(CarpetaDatos, "imagenes");
     public string CarpetaBackups => Path.Combine(CarpetaDatos, "backups");
     public string CarpetaDocumentos => Path.Combine(CarpetaDatos, "documentos");
+    public string RutaLogo => Path.Combine(CarpetaDatos, "logo.png");
 }

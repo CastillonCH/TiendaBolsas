@@ -50,6 +50,7 @@ public partial class MainViewModel : VistaModeloBase
     [ObservableProperty] private Aviso? _aviso;
     [ObservableProperty] private string _modoFacturacion = "";
     [ObservableProperty] private string _tituloActual = "";
+    [ObservableProperty] private System.Windows.Media.ImageSource? _logo;
     [ObservableProperty] private string _iconoActual = "";
 
     public event EventHandler? SesionCerrada;
@@ -107,6 +108,7 @@ public partial class MainViewModel : VistaModeloBase
         var c = await _config.ObtenerAsync();
         NombreTienda = string.IsNullOrWhiteSpace(c.NombreComercial) ? c.RazonSocial : c.NombreComercial;
         ModoFacturacion = c.ModoFacturacion == Core.Enums.ModoFacturacion.Simulado ? "SUNAT: modo pruebas" : "SUNAT: Nubefact";
+        Logo = global::TiendaBolsas.App.Servicios.Logo.Obtener();
     }
 
     public override async Task CargarAsync()
