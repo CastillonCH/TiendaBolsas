@@ -192,3 +192,10 @@ public class RutaImagenConverter : IValueConverter
         value is string ruta && !string.IsNullOrWhiteSpace(ruta) ? ImagenProductoConverter.Cargar(ruta, 600) : null;
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>true si ninguno de los valores es true (ej. habilitar un botón si no está ocupado ni bloqueado).</summary>
+public class NingunoVerdaderoConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture) => !values.Any(v => v is true);
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}

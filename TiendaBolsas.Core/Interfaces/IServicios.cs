@@ -24,6 +24,7 @@ public interface IAuthService
 public interface IUsuarioService
 {
     Task<List<Usuario>> ListarAsync();
+    Task<bool> HayUsuariosAsync();
     Task<Resultado> GuardarAsync(Usuario usuario, string? nuevaPassword);
 }
 
@@ -147,4 +148,6 @@ public interface IRutasApp
     string CarpetaImagenes { get; }
     string CarpetaBackups { get; }
     string CarpetaDocumentos { get; }
+    /// <summary>Logo de la empresa (opcional). Si el archivo no existe se usa el logo por defecto.</summary>
+    string RutaLogo { get; }
 }

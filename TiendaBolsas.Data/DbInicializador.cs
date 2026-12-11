@@ -7,17 +7,20 @@ namespace TiendaBolsas.Data;
 
 public static class DbInicializador
 {
-    public static async Task InicializarAsync(IDbContextFactory<AppDbContext> factory, bool datosDemo = true)
+    /// <param name="usuariosDemo">Crea admin/admin123 y vendedor/venta123. Solo para demostración y pruebas:
+    /// en uso real la primera vez se pide crear la cuenta del administrador.</param>
+    public static async Task InicializarAsync(IDbContextFactory<AppDbContext> factory, bool datosDemo = true, bool usuariosDemo = true)
     {
         await using var db = await factory.CreateDbContextAsync();
         await db.Database.EnsureCreatedAsync();
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
 
-        if (await db.Usuarios.AnyAsync()) return;
+        if (await db.Configuraciones.AnyAsync()) return;
 
-        db.Usuarios.AddRange(
-            new Usuario { Nombre = "Administrador", Login = "admin", PasswordHash = PasswordHasher.Hash("admin123"), Rol = RolUsuario.Administrador },
-            new Usuario { Nombre = "Vendedor", Login = "vendedor", PasswordHash = PasswordHasher.Hash("venta123"), Rol = RolUsuario.Vendedor });
+        if (usuariosDemo)
+            db.Usuarios.AddRange(
+                new Usuario { Nombre = "Administrador", Login = "admin", PasswordHash = PasswordHasher.Hash("admin123"), Rol = RolUsuario.Administrador },
+                new Usuario { Nombre = "Vendedor", Login = "vendedor", PasswordHash = PasswordHasher.Hash("venta123"), Rol = RolUsuario.Vendedor });
 
         db.Clientes.Add(new Cliente { Id = Cliente.ClienteVariosId, Nombre = "CLIENTES VARIOS", TipoDocumento = TipoDocumentoIdentidad.SinDocumento });
 

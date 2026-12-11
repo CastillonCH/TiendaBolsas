@@ -19,6 +19,8 @@ public partial class ConfiguracionViewModel(
     INotificador notificador) : VistaModeloBase
 {
     [ObservableProperty] private Configuracion? _config;
+    [ObservableProperty] private System.Windows.Media.ImageSource? _logoVista;
+    [ObservableProperty] private bool _tieneLogo;
     public ObservableCollection<Serie> Series { get; } = [];
     public ObservableCollection<string> Impresoras { get; } = [];
     public RegimenTributario[] Regimenes { get; } = Enum.GetValues<RegimenTributario>();
@@ -28,6 +30,8 @@ public partial class ConfiguracionViewModel(
     public override Task CargarAsync() => Ejecutar(async () =>
     {
         Config = await configuracion.ObtenerAsync();
+        LogoVista = Logo.Obtener();
+        TieneLogo = Logo.EsPersonalizado;
         Series.Clear();
         foreach (var s in await configuracion.SeriesAsync()) Series.Add(s);
         Impresoras.Clear();
@@ -61,6 +65,32 @@ public partial class ConfiguracionViewModel(
             (Config.ModoFacturacion == ModoFacturacion.Simulado
                 ? "Estás en modo de pruebas: los comprobantes se marcan como aceptados sin enviarse a SUNAT."
                 : "Las boletas y facturas se enviarán al OSE/PSE con la ruta y token configurados. Haz una venta de prueba en su entorno demo."));
+    }
+
+    [RelayCommand]
+    private async Task ElegirLogoAsync()
+    {
+        var ruta = Dialogos.AbrirImagen();
+        if (ruta is null) return;
+        try
+        {
+            Logo.Guardar(ruta);
+            notificador.Exito("Logo actualizado. Se verá en el inicio de sesión, el menú, el ticket y el catálogo PDF.");
+        }
+        catch (Exception ex) { Dialogos.Error($"No se pudo usar esa imagen: {ex.Message}"); }
+        LogoVista = Logo.Obtener();
+        TieneLogo = Logo.EsPersonalizado;
+        await (App.Principal?.RefrescarEncabezadoAsync() ?? Task.CompletedTask);
+    }
+
+    [RelayCommand]
+    private async Task QuitarLogoAsync()
+    {
+        if (!Dialogos.Confirmar("Quitar logo", "¿Volver al logo por defecto del sistema?")) return;
+        Logo.Quitar();
+        LogoVista = Logo.Obtener();
+        TieneLogo = false;
+        await (App.Principal?.RefrescarEncabezadoAsync() ?? Task.CompletedTask);
     }
 
     [RelayCommand]

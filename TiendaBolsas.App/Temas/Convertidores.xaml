@@ -12,5 +12,6 @@
     <c:EstadoComprobanteTextoConverter x:Key="EstadoTexto"/>
     <c:EnumTextoConverter x:Key="EnumTexto"/>
     <c:AnchoBarraConverter x:Key="AnchoBarra"/>
+    <c:NingunoVerdaderoConverter x:Key="NingunoVerdadero"/>
     <BooleanToVisibilityConverter x:Key="BoolAVisible"/>
 </ResourceDictionary>
