@@ -1,0 +1,101 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.InventarioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <Grid Margin="28,22,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <UniformGrid Columns="3" Margin="-8,0,-8,8">
+            <Border Style="{StaticResource Tarjeta}" Margin="8" Padding="16,14">
+                <StackPanel>
+                    <TextBlock Text="Unidades en almacén" Style="{StaticResource Secundario}"/>
+                    <TextBlock Text="{Binding TotalUnidades, StringFormat=N0}" Style="{StaticResource KpiValor}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Margin="8" Padding="16,14" Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}">
+                <StackPanel>
+                    <TextBlock Text="Inventario valorizado (al costo)" Style="{StaticResource Secundario}"/>
+                    <TextBlock Text="{Binding Valorizado, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Tarjeta}" Margin="8" Padding="16,14">
+                <StackPanel>
+                    <TextBlock Text="Productos con stock bajo" Style="{StaticResource Secundario}"/>
+                    <TextBlock Text="{Binding CantidadStockBajo}" Style="{StaticResource KpiValor}" Foreground="{StaticResource Peligro}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged, Delay=200}" Width="340" a:Ayuda.Icono="&#xE721;" a:Ayuda.Placeholder="Buscar producto..."/>
+                <CheckBox Content="Solo stock bajo" IsChecked="{Binding SoloStockBajo}" Margin="16,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Registrar compra" a:Ayuda.Icono="&#xE719;" Command="{Binding IrAComprasCommand}" Margin="0,0,8,0"
+                        Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+                <Button Content="Ajustar stock" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE9D5;" Command="{Binding AjustarCommand}"
+                        Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Tarjeta}" Padding="0">
+                <DataGrid ItemsSource="{Binding Productos}" SelectedItem="{Binding Seleccionado}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Código" Binding="{Binding Codigo}" Width="75"/>
+                        <DataGridTextColumn Header="Producto" Binding="{Binding Nombre}" Width="*"/>
+                        <DataGridTextColumn Header="Categoría" Binding="{Binding Categoria.Nombre}" Width="150"/>
+                        <DataGridTextColumn Header="Mínimo" Binding="{Binding StockMinimo, StringFormat=N0}" Width="80"/>
+                        <DataGridTemplateColumn Header="Stock (und)" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" Padding="8,2" HorizontalAlignment="Left">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{StaticResource ExitoClaro}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding StockBajo}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource PeligroClaro}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding StockUnidades, StringFormat=N0}" FontWeight="Bold"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="18,16,18,10">
+                        <TextBlock Text="Kardex (movimientos)" Style="{StaticResource H3}"/>
+                        <TextBlock Text="{Binding Seleccionado.Nombre}" Style="{StaticResource Secundario}"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Kardex}" RowHeight="36">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM HH:mm}" Width="85"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo, Converter={StaticResource EnumTexto}}" Width="95"/>
+                            <DataGridTextColumn Header="Cant." Binding="{Binding Cantidad, StringFormat=N0}" Width="70"/>
+                            <DataGridTextColumn Header="Saldo" Binding="{Binding StockResultante, StringFormat=N0}" Width="70"/>
+                            <DataGridTextColumn Header="Referencia" Binding="{Binding Referencia}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

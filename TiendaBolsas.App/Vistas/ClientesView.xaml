@@ -1,0 +1,102 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.ClientesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <Grid Margin="28,22,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged, Delay=250}" Width="340" a:Ayuda.Icono="&#xE721;" a:Ayuda.Placeholder="Buscar por nombre, DNI o RUC..."/>
+                <CheckBox Content="Solo los que deben" IsChecked="{Binding SoloDeudores}" Margin="16,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Border Style="{StaticResource Insignia}" Background="{StaticResource AdvertenciaClaro}" Padding="12,7" Margin="0,0,12,0">
+                    <TextBlock Foreground="{StaticResource Advertencia}" FontWeight="SemiBold">
+                        Por cobrar: <Run Text="{Binding DeudaTotal, StringFormat=S/ {0:N2}, Mode=OneWay}" FontWeight="Bold"/> (<Run Text="{Binding CantidadDeudores, Mode=OneWay}"/> con deuda)
+                    </TextBlock>
+                </Border>
+                <Button Content="Nuevo cliente" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8FA;" Command="{Binding NuevoCommand}"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Tarjeta}" Padding="0">
+                <DataGrid ItemsSource="{Binding Clientes}" SelectedItem="{Binding Seleccionado}" MouseDoubleClick="Tabla_DobleClic">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Cliente" Binding="{Binding Nombre}" Width="*"/>
+                        <DataGridTextColumn Header="Doc." Binding="{Binding TipoDocumento, Converter={StaticResource EnumTexto}}" Width="105"/>
+                        <DataGridTextColumn Header="Número" Binding="{Binding NumeroDocumento}" Width="110"/>
+                        <DataGridTextColumn Header="Teléfono" Binding="{Binding Telefono}" Width="110"/>
+                        <DataGridTextColumn Header="Límite" Binding="{Binding LimiteCredito, StringFormat=N2}" Width="80"/>
+                        <DataGridTemplateColumn Header="Deuda" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding SaldoDeuda, StringFormat=S/ {0:N2}}" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextoTenue}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SaldoDeuda, Converter={StaticResource VisibleSi}}" Value="Visible">
+                                                        <Setter Property="Foreground" Value="{StaticResource Peligro}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Ficha -->
+            <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="20,18,20,12">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="48" Height="48" CornerRadius="24" Background="{StaticResource PrimarioClaro}">
+                                <TextBlock Text="{Binding Seleccionado.Nombre, Converter={StaticResource Iniciales}}" Foreground="{StaticResource Primario}" FontWeight="Bold" FontSize="16"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Seleccionado.Nombre}" Style="{StaticResource H3}" TextWrapping="Wrap" MaxWidth="300"/>
+                                <TextBlock Text="{Binding Seleccionado.Direccion}" Style="{StaticResource Secundario}" FontSize="12"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Background="{StaticResource SuperficieAlterna}" CornerRadius="12" Padding="14" Margin="0,16,0,0">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="Deuda actual" Style="{StaticResource Secundario}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Seleccionado.SaldoDeuda, StringFormat=S/ {0:N2}}" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Peligro}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Content="Editar" a:Ayuda.Icono="&#xE70F;" Command="{Binding EditarCommand}" Margin="0,0,8,0"/>
+                                    <Button Content="Registrar abono" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8C7;" Command="{Binding AbonarCommand}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Estado de cuenta" Style="{StaticResource H3}" Margin="0,18,0,0"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Movimientos}" RowHeight="36">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM HH:mm}" Width="90"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="70"/>
+                            <DataGridTextColumn Header="Monto" Binding="{Binding Monto, StringFormat=N2}" Width="70"/>
+                            <DataGridTextColumn Header="Saldo" Binding="{Binding SaldoResultante, StringFormat=N2}" Width="70"/>
+                            <DataGridTextColumn Header="Detalle" Binding="{Binding Nota}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

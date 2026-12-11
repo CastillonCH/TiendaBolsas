@@ -1,0 +1,144 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.ComprobantesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <Grid Margin="28,22,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <DatePicker SelectedDate="{Binding Desde}" Width="130"/>
+                <TextBlock Text="al" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource TextoSecundario}"/>
+                <DatePicker SelectedDate="{Binding Hasta}" Width="130"/>
+                <Button Content="Hoy" Command="{Binding HoyCommand}" Margin="10,0,6,0" Padding="12,8"/>
+                <Button Content="Este mes" Command="{Binding EsteMesCommand}" Margin="0,0,10,0" Padding="12,8"/>
+                <TextBox Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}" Width="220" a:Ayuda.Icono="&#xE721;" a:Ayuda.Placeholder="Cliente, DNI o número">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding BuscarCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox ItemsSource="{Binding Estados}" SelectedItem="{Binding FiltroEstado}" Width="170" Margin="10,0,0,0"/>
+                <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE72C;" Command="{Binding BuscarCommand}" Margin="8,0,0,0" Height="36" Width="36"/>
+            </StackPanel>
+            <Button HorizontalAlignment="Right" Content="Enviar pendientes a SUNAT" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE898;"
+                    Command="{Binding EnviarPendientesCommand}"/>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Tarjeta}" Padding="0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Background="{StaticResource SuperficieAlterna}" Padding="18,10" CornerRadius="0,0,14,14" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0">
+                        <Grid>
+                            <TextBlock Style="{StaticResource Secundario}">
+                                <Run Text="{Binding Ventas.Count, Mode=OneWay}"/> comprobantes · <Run Text="{Binding Pendientes, Mode=OneWay}"/> por resolver
+                            </TextBlock>
+                            <TextBlock HorizontalAlignment="Right" FontWeight="Bold" Text="{Binding TotalPeriodo, StringFormat=Total vendido: S/ {0:N2}}"/>
+                        </Grid>
+                    </Border>
+                    <DataGrid ItemsSource="{Binding Ventas}" SelectedItem="{Binding Seleccionada}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha, StringFormat=dd/MM HH:mm}" Width="90"/>
+                            <DataGridTextColumn Header="Número" Binding="{Binding NumeroCompleto}" Width="125"/>
+                            <DataGridTextColumn Header="Tipo" Binding="{Binding TipoComprobante, Converter={StaticResource EnumTexto}}" Width="105"/>
+                            <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente.Nombre}" Width="*"/>
+                            <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=N2}" Width="80"/>
+                            <DataGridTemplateColumn Header="Estado" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Style="{StaticResource Insignia}" Background="{Binding Estado, Converter={StaticResource EstadoFondo}}" Margin="0,0,4,0"
+                                                    Visibility="{Binding Comprobante, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
+                                                <TextBlock Text="{Binding Estado}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Estado, Converter={StaticResource EstadoTexto}}"/>
+                                            </Border>
+                                            <Border Style="{StaticResource Insignia}" Background="{Binding Comprobante.Estado, Converter={StaticResource EstadoFondo}}"
+                                                    Visibility="{Binding Comprobante, Converter={StaticResource VisibleSi}}">
+                                                <TextBlock Text="{Binding Comprobante.Estado}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Comprobante.Estado, Converter={StaticResource EstadoTexto}}"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Detalle -->
+            <Border Grid.Column="2" Style="{StaticResource Tarjeta}">
+                <Grid>
+                    <TextBlock Text="Selecciona un comprobante" Style="{StaticResource Secundario}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding Detalle, Converter={StaticResource VisibleSi}, ConverterParameter=inv}"/>
+                    <DockPanel Visibility="{Binding Detalle, Converter={StaticResource VisibleSi}}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="{Binding Detalle.TipoComprobante, Converter={StaticResource EnumTexto}}" Style="{StaticResource Secundario}"/>
+                            <TextBlock Text="{Binding Detalle.NumeroCompleto}" Style="{StaticResource H1}"/>
+                            <TextBlock Style="{StaticResource Secundario}" Margin="0,4,0,0">
+                                <Run Text="{Binding Detalle.Fecha, StringFormat=dd/MM/yyyy HH:mm, Mode=OneWay}"/> · <Run Text="{Binding Detalle.Usuario.Nombre, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Border Background="{StaticResource SuperficieAlterna}" CornerRadius="10" Padding="12" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Detalle.Cliente.Nombre}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Detalle.Cliente.NumeroDocumento}" Style="{StaticResource Secundario}" FontSize="12"/>
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="10" Padding="12,8" Margin="0,10,0,0" Background="{Binding Detalle.Comprobante.Estado, Converter={StaticResource EstadoFondo}}"
+                                    Visibility="{Binding Detalle.Comprobante, Converter={StaticResource VisibleSi}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Detalle.Comprobante.Estado, StringFormat=SUNAT: {0}}" FontWeight="Bold"
+                                               Foreground="{Binding Detalle.Comprobante.Estado, Converter={StaticResource EstadoTexto}}"/>
+                                    <TextBlock Text="{Binding Detalle.Comprobante.Mensaje}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Texto}"/>
+                                    <TextBlock Text="{Binding Detalle.Comprobante.Intentos, StringFormat=Intentos de envío: {0}}" FontSize="11" Foreground="{StaticResource TextoSecundario}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="10" Padding="12,8" Margin="0,10,0,0" Background="{StaticResource PeligroClaro}"
+                                    Visibility="{Binding Detalle.MotivoAnulacion, Converter={StaticResource VisibleSi}}">
+                                <TextBlock Text="{Binding Detalle.MotivoAnulacion, StringFormat=Anulada: {0}}" Foreground="{StaticResource Peligro}" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel DockPanel.Dock="Bottom">
+                            <Grid Margin="0,10,0,14">
+                                <TextBlock Text="TOTAL" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Detalle.Total, StringFormat=S/ {0:N2}}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <WrapPanel>
+                                <Button Content="Reimprimir" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE749;" Command="{Binding ReimprimirCommand}" Margin="0,0,8,8"/>
+                                <Button Content="Reenviar a SUNAT" a:Ayuda.Icono="&#xE898;" Command="{Binding ReenviarCommand}" Margin="0,0,8,8"
+                                        Visibility="{Binding Detalle.Comprobante, Converter={StaticResource VisibleSi}}"/>
+                                <Button Content="PDF del OSE" a:Ayuda.Icono="&#xEA90;" Command="{Binding AbrirPdfCommand}" Margin="0,0,8,8"
+                                        Visibility="{Binding Detalle.Comprobante.EnlacePdf, Converter={StaticResource VisibleSi}}"/>
+                                <Button Content="Anular" Style="{StaticResource BotonPeligro}" a:Ayuda.Icono="&#xE711;" Command="{Binding AnularCommand}" Margin="0,0,8,8"
+                                        Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Detalle.Detalles}" Margin="0,14,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="0,7">
+                                        <Grid>
+                                            <StackPanel Margin="0,0,90,0">
+                                                <TextBlock Text="{Binding Descripcion}" TextWrapping="Wrap" FontSize="12.5"/>
+                                                <TextBlock Style="{StaticResource Secundario}" FontSize="11.5">
+                                                    <Run Text="{Binding Cantidad, StringFormat=0.##, Mode=OneWay}"/> x S/ <Run Text="{Binding PrecioUnitario, StringFormat=N2, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Subtotal, StringFormat=N2}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,28 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.UsuariosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <DockPanel Margin="28,22,28,24">
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Usuarios del sistema" Style="{StaticResource H2}"/>
+                <TextBlock Text="El administrador ve todo. El vendedor solo vende, consulta catálogo, inventario, clientes y su caja." Style="{StaticResource Secundario}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="Editar" a:Ayuda.Icono="&#xE70F;" Command="{Binding EditarCommand}" Margin="0,0,8,0"/>
+                <Button Content="Nuevo usuario" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8FA;" Command="{Binding NuevoCommand}"/>
+            </StackPanel>
+        </Grid>
+        <Border Style="{StaticResource Tarjeta}" Padding="0" VerticalAlignment="Top">
+            <DataGrid ItemsSource="{Binding Usuarios}" SelectedItem="{Binding Seleccionado}" MaxHeight="600">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*"/>
+                    <DataGridTextColumn Header="Usuario" Binding="{Binding Login}" Width="160"/>
+                    <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EnumTexto}}" Width="140"/>
+                    <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="80"/>
+                    <DataGridTextColumn Header="Creado" Binding="{Binding FechaCreacion, StringFormat=dd/MM/yyyy}" Width="110"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>
