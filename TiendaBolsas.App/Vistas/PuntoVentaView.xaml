@@ -1,0 +1,255 @@
+<UserControl x:Class="TiendaBolsas.App.Vistas.PuntoVentaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F9" Command="{Binding CobrarCommand}"/>
+    </UserControl.InputBindings>
+    <Grid Margin="24,20,24,24">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="440"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Productos ===== -->
+        <DockPanel>
+            <TextBox x:Name="TxtBuscar" DockPanel.Dock="Top" Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged, Delay=150}" FontSize="15" Padding="12,12"
+                     a:Ayuda.Icono="&#xE721;" a:Ayuda.Placeholder="Buscar por nombre, medida, color o escanear código de barras... (Enter agrega)">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding BuscarCodigoCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+            <ListBox DockPanel.Dock="Top" Style="{StaticResource ListaChips}" ItemsSource="{Binding Categorias}"
+                     SelectedItem="{Binding CategoriaSeleccionada}" Margin="0,14,0,6"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4,-10,0" Padding="0,0,10,0">
+                <Grid>
+                    <ItemsControl ItemsSource="{Binding Productos}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="196" Margin="0,0,14,14" Background="{StaticResource Superficie}" CornerRadius="14"
+                                        BorderBrush="{StaticResource Borde}" BorderThickness="1" Effect="{StaticResource Sombra}">
+                                    <StackPanel>
+                                        <Button Style="{StaticResource BotonTarjeta}" Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" ToolTip="Clic para agregar la presentación más pequeña">
+                                            <StackPanel>
+                                                <Border Height="118" CornerRadius="13,13,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" Opacity="0.9"
+                                                                   FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=300}" Stretch="UniformToFill"/>
+                                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" CornerRadius="8" Padding="7,2" Background="#CC0F172A">
+                                                            <TextBlock Text="{Binding StockUnidades, StringFormat={}{0:N0} und}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Margin="12,10,12,4">
+                                                    <TextBlock Text="{Binding Nombre}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Texto}"/>
+                                                    <TextBlock Style="{StaticResource Secundario}" FontSize="11.5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                                        <Run Text="{Binding Medida, Mode=OneWay}"/> · <Run Text="{Binding Color, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Button>
+                                        <!-- Botones por presentación -->
+                                        <ItemsControl ItemsSource="{Binding Presentaciones}" Margin="8,2,8,10">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Margin="0,3,0,0" Padding="8,5" HorizontalContentAlignment="Stretch" a:Ayuda.Radio="7"
+                                                            Background="{StaticResource PrimarioSuave}" BorderBrush="{StaticResource PrimarioClaro}"
+                                                            Command="{Binding DataContext.AgregarPresentacionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <Grid Width="160">
+                                                            <TextBlock Text="{Binding Nombre}" FontWeight="Normal" FontSize="12"/>
+                                                            <TextBlock Text="{Binding PrecioMenor, StringFormat=S/ {0:N2}}" HorizontalAlignment="Right" FontSize="12.5"
+                                                                       Foreground="{StaticResource Primario}" FontWeight="Bold"/>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,60"
+                                Visibility="{Binding Productos.Count, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Icono}" FontSize="36" Foreground="{StaticResource TextoTenue}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="No se encontraron productos" Style="{StaticResource Secundario}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- ===== Carrito ===== -->
+        <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="0">
+            <DockPanel>
+                <!-- Cabecera -->
+                <StackPanel DockPanel.Dock="Top" Margin="20,18,20,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Venta actual" Style="{StaticResource H2}"/>
+                            <Border Style="{StaticResource Insignia}" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding CantidadItems, StringFormat={}{0} ítems}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Primario}"/>
+                            </Border>
+                        </StackPanel>
+                        <Button Style="{StaticResource BotonFantasma}" Content="Vaciar" a:Ayuda.Icono="&#xE74D;" Foreground="{StaticResource Peligro}"
+                                HorizontalAlignment="Right" Command="{Binding LimpiarCommand}" Padding="8,5"/>
+                    </Grid>
+
+                    <Border Background="{StaticResource AdvertenciaClaro}" CornerRadius="8" Padding="10,7" Margin="0,10,0,0"
+                            Visibility="{Binding CajaAbierta, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Icono}" FontSize="13" Foreground="{StaticResource Advertencia}" Margin="0,0,8,0"/>
+                            <TextBlock Text="La caja está cerrada. Ábrela para poder cobrar." Foreground="{StaticResource Advertencia}" FontWeight="SemiBold" FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tipo de comprobante -->
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <RadioButton Style="{StaticResource Segmento}" Content="Nota de venta" GroupName="TipoComp"
+                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=NotaVenta}"/>
+                        <RadioButton Style="{StaticResource Segmento}" Content="Boleta" GroupName="TipoComp"
+                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Boleta}"/>
+                        <RadioButton Style="{StaticResource Segmento}" Content="Factura" GroupName="TipoComp" IsEnabled="{Binding PuedeFactura}"
+                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Factura}"/>
+                    </StackPanel>
+
+                    <!-- Cliente -->
+                    <Border Background="{StaticResource SuperficieAlterna}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimarioClaro}">
+                                    <TextBlock Text="&#xE77B;" Style="{StaticResource Icono}" Foreground="{StaticResource Primario}" HorizontalAlignment="Center" FontSize="14"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Cliente.Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Secundario}" FontSize="11.5">
+                                            <Run Text="{Binding Cliente.TipoDocumento, Converter={StaticResource EnumTexto}, Mode=OneWay}"/>
+                                            <Run Text="{Binding Cliente.NumeroDocumento, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Cliente.SaldoDeuda, StringFormat=· Debe S/ {0:N2}}" FontSize="11.5" Margin="4,0,0,0"
+                                                   Foreground="{StaticResource Peligro}" FontWeight="SemiBold"
+                                                   Visibility="{Binding Cliente.SaldoDeuda, Converter={StaticResource VisibleSi}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE721;" Command="{Binding ElegirClienteCommand}" ToolTip="Buscar cliente" Margin="0,0,6,0"/>
+                                    <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE72C;" Command="{Binding ClienteVariosCommand}" ToolTip="Volver a 'Clientes varios'"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBox Text="{Binding DocumentoRapido, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,0" Padding="8,6"
+                                     a:Ayuda.Icono="&#xE8D4;" a:Ayuda.Placeholder="DNI o RUC + Enter (busca o registra)">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding BuscarDocumentoCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Totales y cobro -->
+                <Border DockPanel.Dock="Bottom" Background="{StaticResource SuperficieAlterna}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,14,14" Padding="20,14,20,18">
+                    <StackPanel>
+                        <Grid Visibility="{Binding AfectoIgv, Converter={StaticResource VisibleSi}}">
+                            <TextBlock Text="Op. gravada" Style="{StaticResource Secundario}"/>
+                            <TextBlock Text="{Binding OpGravada, StringFormat=S/ {0:N2}}" HorizontalAlignment="Right" Foreground="{StaticResource TextoSecundario}"/>
+                        </Grid>
+                        <Grid Margin="0,2,0,0" Visibility="{Binding AfectoIgv, Converter={StaticResource VisibleSi}}">
+                            <TextBlock Text="IGV (18%)" Style="{StaticResource Secundario}"/>
+                            <TextBlock Text="{Binding Igv, StringFormat=S/ {0:N2}}" HorizontalAlignment="Right" Foreground="{StaticResource TextoSecundario}"/>
+                        </Grid>
+                        <Grid Margin="0,8,0,12">
+                            <TextBlock Text="TOTAL" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding Total, StringFormat=S/ {0:N2}}" FontSize="30" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{StaticResource Texto}"/>
+                        </Grid>
+                        <Button Content="Cobrar  (F9)" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8C7;" FontSize="16" Padding="16,14"
+                                HorizontalContentAlignment="Center" Command="{Binding CobrarCommand}" a:Ayuda.Radio="12"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Líneas -->
+                <Grid Margin="0,12,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,0,14,8">
+                        <ItemsControl ItemsSource="{Binding Carrito}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="0,10">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Producto.Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                    <Border Style="{StaticResource Insignia}" Background="{StaticResource AcentoClaro}" Margin="0,0,6,0" Padding="6,1"
+                                                            Visibility="{Binding EsPrecioMayor, Converter={StaticResource VisibleSi}}">
+                                                        <TextBlock Text="Precio x mayor" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Advertencia}"/>
+                                                    </Border>
+                                                    <Border Style="{StaticResource Insignia}" Background="{StaticResource PeligroClaro}" Margin="0,0,6,0" Padding="6,1"
+                                                            Visibility="{Binding SinStock, Converter={StaticResource VisibleSi}}">
+                                                        <TextBlock Text="Sin stock suficiente" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Peligro}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding AyudaPrecio}" Style="{StaticResource Secundario}" FontSize="11"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding Subtotal, StringFormat=S/ {0:N2}}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                                                <Button Style="{StaticResource BotonIcono}" Width="26" Height="26" Padding="3" Margin="8,0,0,0" a:Ayuda.Icono="&#xE711;"
+                                                        Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource TextoTenue}" ToolTip="Quitar"
+                                                        Command="{Binding DataContext.QuitarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+
+                                            <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="150"/>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ComboBox ItemsSource="{Binding Presentaciones}" SelectedItem="{Binding Presentacion}" MinHeight="32" FontSize="12"/>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Style="{StaticResource BotonIcono}" Width="30" Height="32" a:Ayuda.Icono="&#xE738;"
+                                                            Command="{Binding DataContext.DecrementarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    <TextBox Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged, Delay=400}" Width="58" Margin="4,0" Padding="4,5"
+                                                             HorizontalContentAlignment="Center" FontWeight="SemiBold"/>
+                                                    <Button Style="{StaticResource BotonIcono}" Width="30" Height="32" a:Ayuda.Icono="&#xE710;"
+                                                            Command="{Binding DataContext.IncrementarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="2" Style="{StaticResource BotonFantasma}" Padding="6,4" ToolTip="Clic para cambiar el precio (negociado)"
+                                                        Command="{Binding DataContext.CambiarPrecioCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                    <TextBlock Text="{Binding PrecioUnitario, StringFormat=c/u S/ {0:N2}}" FontSize="12" TextDecorations="Underline"/>
+                                                </Button>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding Carrito.Count, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
+                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Icono}" FontSize="40" Foreground="{StaticResource BordeFuerte}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Toca un producto para agregarlo" Style="{StaticResource Secundario}" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

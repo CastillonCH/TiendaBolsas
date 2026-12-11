@@ -1,0 +1,28 @@
+<a:VentanaDialogo x:Class="TiendaBolsas.App.Dialogos.SeleccionarClienteWindow"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas"
+                  Title="Seleccionar cliente" Subtitulo="Busca por nombre, DNI o RUC. Doble clic para elegir.">
+    <StackPanel Width="560">
+        <Grid Margin="0,0,0,12">
+            <TextBox x:Name="TxtFiltro" Text="{Binding Filtro, UpdateSourceTrigger=PropertyChanged, Delay=250}" a:Ayuda.Icono="&#xE721;"
+                     a:Ayuda.Placeholder="Buscar cliente..." Margin="0,0,130,0"/>
+            <Button HorizontalAlignment="Right" Content="Nuevo cliente" a:Ayuda.Icono="&#xE8FA;" Command="{Binding NuevoCommand}" Width="120"/>
+        </Grid>
+        <Border BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+            <DataGrid x:Name="Tabla" ItemsSource="{Binding Clientes}" SelectedItem="{Binding Seleccionado}" Height="320"
+                      MouseDoubleClick="Tabla_MouseDoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Cliente" Binding="{Binding Nombre}" Width="*"/>
+                    <DataGridTextColumn Header="Tipo" Binding="{Binding TipoDocumento, Converter={StaticResource EnumTexto}}" Width="80"/>
+                    <DataGridTextColumn Header="Documento" Binding="{Binding NumeroDocumento}" Width="110"/>
+                    <DataGridTextColumn Header="Deuda" Binding="{Binding SaldoDeuda, StringFormat=S/ {0:N2}}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancelar" IsCancel="True" Click="Cancelar_Click" Margin="0,0,10,0"/>
+            <Button Content="Elegir" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE73E;" IsDefault="True" Click="Elegir_Click"/>
+        </StackPanel>
+    </StackPanel>
+</a:VentanaDialogo>
