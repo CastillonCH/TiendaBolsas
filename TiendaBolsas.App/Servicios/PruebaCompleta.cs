@@ -302,5 +302,6 @@ public class DialogosGuion(IServiceProvider sp) : IDialogos
     public (decimal Monto, MedioPago Medio, string? Nota)? PedirAbono(Cliente cliente) => AbonoSiguiente;
     public (decimal Monto, string Concepto)? PedirMovimientoCaja(bool ingreso) => null;
     public (string Actual, string Nueva)? PedirCambioPassword() => null;
+    public string? PedirNuevaPassword(string motivo) => null;
 }
 #endif

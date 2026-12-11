@@ -21,7 +21,7 @@ public class AuthService(IDbContextFactory<AppDbContext> factory) : IAuthService
 
     public async Task<Resultado> CambiarPasswordAsync(int usuarioId, string actual, string nueva)
     {
-        if (nueva.Length < 6) return Resultado.Falla("La nueva contraseña debe tener al menos 6 caracteres.");
+        if (PasswordHasher.ValidarPolitica(nueva) is { } errorPolitica) return Resultado.Falla(errorPolitica);
         await using var db = await factory.CreateDbContextAsync();
         var u = await db.Usuarios.FindAsync(usuarioId);
         if (u is null || !PasswordHasher.Verificar(actual, u.PasswordHash))
@@ -40,6 +40,12 @@ public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioS
         return await db.Usuarios.AsNoTracking().OrderBy(u => u.Nombre).ToListAsync();
     }
 
+    public async Task<bool> HayUsuariosAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Usuarios.AnyAsync();
+    }
+
     public async Task<Resultado> GuardarAsync(Usuario usuario, string? nuevaPassword)
     {
         if (string.IsNullOrWhiteSpace(usuario.Nombre) || string.IsNullOrWhiteSpace(usuario.Login))
@@ -51,8 +57,7 @@ public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioS
 
         if (usuario.Id == 0)
         {
-            if (string.IsNullOrWhiteSpace(nuevaPassword) || nuevaPassword.Length < 6)
-                return Resultado.Falla("La contraseña debe tener al menos 6 caracteres.");
+            if (PasswordHasher.ValidarPolitica(nuevaPassword) is { } errorPolitica) return Resultado.Falla(errorPolitica);
             usuario.PasswordHash = PasswordHasher.Hash(nuevaPassword);
             db.Usuarios.Add(usuario);
         }
@@ -69,7 +74,7 @@ public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioS
             actual.Activo = usuario.Activo;
             if (!string.IsNullOrWhiteSpace(nuevaPassword))
             {
-                if (nuevaPassword.Length < 6) return Resultado.Falla("La contraseña debe tener al menos 6 caracteres.");
+                if (PasswordHasher.ValidarPolitica(nuevaPassword) is { } errorPolitica) return Resultado.Falla(errorPolitica);
                 actual.PasswordHash = PasswordHasher.Hash(nuevaPassword);
             }
         }

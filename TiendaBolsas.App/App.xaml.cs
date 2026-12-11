@@ -21,6 +21,8 @@ public partial class App : Application
     public static IDialogos Dialogos => Servicios.GetRequiredService<IDialogos>();
     public static INotificador Notificador => Servicios.GetRequiredService<INotificador>();
     public static MainViewModel? Principal { get; private set; }
+    /// <summary>Base de datos temporal con usuarios y ventas de ejemplo (--datos-demo).</summary>
+    public static bool ModoDemo { get; private set; }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -36,12 +38,17 @@ public partial class App : Application
 
         DispatcherUnhandledException += AlErrorNoControlado;
 
-        var rutas = new RutasApp(e.Args.Contains("--datos-demo") ? Path.Combine(Path.GetTempPath(), "TiendaBolsasDemo") : null);
+        ModoDemo = e.Args.Contains("--datos-demo");
+        // --carpeta-datos <ruta> permite llevar el sistema en una USB o separar varias tiendas en la misma PC.
+        var iCarpeta = Array.IndexOf(e.Args, "--carpeta-datos");
+        var carpeta = iCarpeta >= 0 && e.Args.Length > iCarpeta + 1 ? e.Args[iCarpeta + 1]
+            : ModoDemo ? Path.Combine(Path.GetTempPath(), "TiendaBolsasDemo") : null;
+        var rutas = new RutasApp(carpeta);
         Servicios = ConfigurarServicios(rutas, e.Args.Contains("--prueba-completa"));
 
         try
         {
-            await DbInicializador.InicializarAsync(Servicios.GetRequiredService<IDbContextFactory<AppDbContext>>());
+            await DbInicializador.InicializarAsync(Servicios.GetRequiredService<IDbContextFactory<AppDbContext>>(), datosDemo: true, usuariosDemo: ModoDemo);
             _ = Servicios.GetRequiredService<IBackupService>().RespaldoAutomaticoSiCorrespondeAsync();
         }
         catch (Exception ex)
