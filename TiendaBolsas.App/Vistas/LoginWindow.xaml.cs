@@ -20,16 +20,34 @@ public partial class LoginWindow : Window
         };
     }
 
-    private async void Ingresar_Click(object sender, RoutedEventArgs e) => await _vm.IngresarCommand.ExecuteAsync(TxtPassword.Password);
+    private async Task IngresarAsync()
+    {
+        await _vm.IngresarAsync(TxtPassword.Password);
+        if (!string.IsNullOrEmpty(_vm.Mensaje))
+        {
+            TxtPassword.Limpiar();
+            TxtPassword.Enfocar();
+        }
+    }
+
+    private async void Ingresar_Click(object sender, RoutedEventArgs e) => await IngresarAsync();
 
     private async void TxtPassword_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) await _vm.IngresarCommand.ExecuteAsync(TxtPassword.Password);
+        if (e.Key == Key.Enter) await IngresarAsync();
     }
 
     private void TxtUsuario_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter) TxtPassword.Focus();
+        if (e.Key == Key.Enter) TxtPassword.Enfocar();
+    }
+
+    private async void Crear_Click(object sender, RoutedEventArgs e) =>
+        await _vm.CrearAdministradorAsync(TxtNueva.Password, TxtRepetir.Password);
+
+    private async void TxtRepetir_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) await _vm.CrearAdministradorAsync(TxtNueva.Password, TxtRepetir.Password);
     }
 
     private void Salir_Click(object sender, RoutedEventArgs e) => Close();
