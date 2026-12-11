@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TiendaBolsas.App.VistasModelo"
+                    xmlns:v="clr-namespace:TiendaBolsas.App.Vistas">
+    <!-- Cada ViewModel se dibuja con su vista (navegación MVVM) -->
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PuntoVentaViewModel}"><v:PuntoVentaView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CatalogoViewModel}"><v:CatalogoView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InventarioViewModel}"><v:InventarioView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ComprasViewModel}"><v:ComprasView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ClientesViewModel}"><v:ClientesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CajaViewModel}"><v:CajaView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ComprobantesViewModel}"><v:ComprobantesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportesViewModel}"><v:ReportesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:UsuariosViewModel}"><v:UsuariosView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ConfiguracionViewModel}"><v:ConfiguracionView/></DataTemplate>
+</ResourceDictionary>

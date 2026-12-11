@@ -1,0 +1,16 @@
+<Application x:Class="TiendaBolsas.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Temas/Colores.xaml"/>
+                <ResourceDictionary Source="Temas/Convertidores.xaml"/>
+                <ResourceDictionary Source="Temas/Estilos.xaml"/>
+                <ResourceDictionary Source="Temas/Ventanas.xaml"/>
+                <ResourceDictionary Source="Temas/Plantillas.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
