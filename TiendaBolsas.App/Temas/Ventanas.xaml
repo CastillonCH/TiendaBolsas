@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
+    <Style x:Key="Dialogo" TargetType="Window">
+        <Setter Property="WindowStyle" Value="None"/>
+        <Setter Property="AllowsTransparency" Value="True"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="SizeToContent" Value="WidthAndHeight"/>
+        <Setter Property="FontFamily" Value="{StaticResource Fuente}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border Margin="24" Background="{StaticResource Superficie}" CornerRadius="16" Effect="{StaticResource SombraFuerte}"
+                            BorderBrush="{StaticResource Borde}" BorderThickness="1">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="24,20,14,4">
+                                <StackPanel>
+                                    <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="{Binding Subtitulo, RelativeSource={RelativeSource AncestorType=a:VentanaDialogo}}"
+                                               Style="{StaticResource Secundario}" Margin="0,2,40,0" MaxWidth="560"
+                                               Visibility="{Binding Subtitulo, RelativeSource={RelativeSource AncestorType=a:VentanaDialogo}, Converter={StaticResource VisibleSi}}"/>
+                                </StackPanel>
+                                <Button Style="{StaticResource BotonIcono}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        a:Ayuda.Icono="&#xE711;" Background="Transparent" BorderBrush="Transparent"
+                                        Command="{x:Static SystemCommands.CloseWindowCommand}" ToolTip="Cerrar (Esc)"/>
+                            </Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                <ContentPresenter Margin="24,12,24,22"/>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
