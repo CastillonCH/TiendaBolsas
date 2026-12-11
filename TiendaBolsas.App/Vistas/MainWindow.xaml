@@ -1,0 +1,149 @@
+<Window x:Class="TiendaBolsas.App.Vistas.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas"
+        Title="{Binding NombreTienda, StringFormat={}{0} · Sistema de ventas}" Width="1366" Height="800" MinWidth="1180" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Background="{StaticResource Fondo}"
+        FontFamily="{StaticResource Fuente}" Icon="/Recursos/app.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== Barra lateral ===== -->
+        <Border Background="{StaticResource Sidebar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,24,16,26">
+                    <Image Source="/Recursos/logo.png" Width="40" Height="40"/>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding NombreTienda}" Foreground="White" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                        <TextBlock Text="Punto de venta" Foreground="{StaticResource SidebarTexto}" FontSize="11.5"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Usuario -->
+                <Border DockPanel.Dock="Bottom" Margin="12,8,12,16" Padding="12" CornerRadius="12" Background="{StaticResource SidebarHover}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Acento}">
+                            <TextBlock Text="{Binding NombreUsuario, Converter={StaticResource Iniciales}}" Foreground="White" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding NombreUsuario}" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding RolUsuario}" Foreground="{StaticResource SidebarTexto}" FontSize="11.5"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE7E8;" Background="Transparent" BorderBrush="Transparent"
+                                Foreground="{StaticResource SidebarTexto}" Command="{Binding CerrarSesionCommand}" ToolTip="Cerrar sesión"/>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Menu}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <RadioButton Style="{StaticResource BotonNav}" GroupName="Nav" a:Ayuda.Icono="{Binding Icono}"
+                                             IsChecked="{Binding Seleccionado, Mode=TwoWay}">
+                                    <Grid Width="160">
+                                        <TextBlock Text="{Binding Titulo}"/>
+                                        <Border HorizontalAlignment="Right" Background="{StaticResource Acento}" CornerRadius="9" Padding="7,1" MinWidth="20"
+                                                Visibility="{Binding Contador, Converter={StaticResource VisibleSi}}">
+                                            <TextBlock Text="{Binding Contador}" Foreground="White" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </RadioButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Contenido ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <Border Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="28,14">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource PrimarioClaro}">
+                            <TextBlock Text="{Binding IconoActual}" Style="{StaticResource Icono}" Foreground="{StaticResource Primario}" HorizontalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding TituloActual}" Style="{StaticResource H2}" FontSize="19"/>
+                            <TextBlock Text="{Binding FechaHora}" Style="{StaticResource Secundario}" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border Style="{StaticResource Insignia}" Background="{StaticResource InfoClaro}" Margin="0,0,10,0" Padding="10,5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icono}" FontSize="12" Foreground="{StaticResource Info}" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding ModoFacturacion}" Foreground="{StaticResource Info}" FontSize="12" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Padding="10,5" CornerRadius="10">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource PeligroClaro}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CajaAbierta}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource ExitoClaro}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource Peligro}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CajaAbierta}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource Exito}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding EstadoCaja}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Texto}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ContentControl Grid.Row="1" Content="{Binding VistaActual}" Focusable="False"/>
+
+            <!-- Aviso (toast) -->
+            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,28" MaxWidth="460"
+                    CornerRadius="12" Padding="16,12" Effect="{StaticResource SombraFuerte}"
+                    Visibility="{Binding Aviso, Converter={StaticResource VisibleSi}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource Sidebar}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Aviso.Tipo}" Value="Exito">
+                                <Setter Property="Background" Value="{StaticResource Primario}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Aviso.Tipo}" Value="Error">
+                                <Setter Property="Background" Value="{StaticResource Peligro}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Icono}" Foreground="White" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding Aviso.Mensaje}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="400"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
