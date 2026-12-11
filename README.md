@@ -46,13 +46,19 @@ TiendaBolsas.slnx
 - **Reportes:** ventas por día, productos más vendidos, medios de pago, ganancia y margen. Se exportan a Excel.
 - **Usuarios y roles:** el Administrador tiene acceso a todo. El Vendedor no ve compras, reportes, usuarios ni configuración.
 - **Configuración:** datos de la empresa, régimen tributario (en Nuevo RUS solo se emiten boletas), series, OSE/PSE, impresora y respaldos.
+- **Seguridad del inicio de sesión:**
+  - Las contraseñas se guardan cifradas con PBKDF2 y nunca en texto plano.
+  - Tras 5 intentos fallidos el ingreso se bloquea 30 segundos.
+  - Hay un botón para mostrar u ocultar la contraseña, y la pantalla no muestra credenciales.
+  - Si alguien entra con una contraseña de fábrica, el sistema obliga a cambiarla.
+- **Logo de la empresa:** se sube en *Configuración* y aparece en el inicio de sesión, el menú, el ticket y el catálogo PDF.
 - **Respaldo automático diario** de la base de datos, conservando los 15 más recientes.
 
 ## Cómo ejecutar
 
 1. Abre `TiendaBolsas.slnx` en **Visual Studio 2022 (17.13 o superior)** o en Visual Studio 2026, con la carga de trabajo *Desarrollo de escritorio de .NET*.
 2. Define **TiendaBolsas.App** como proyecto de inicio y presiona **F5**.
-3. Ingresa con **admin / admin123** (administrador) o **vendedor / venta123** (vendedor). Cambia las contraseñas en Configuración.
+3. **Primer uso:** el sistema no trae usuarios ni contraseñas por defecto. Te pide crear la cuenta del administrador (contraseña de mínimo 8 caracteres, con letras y números). Después creas a los vendedores en *Usuarios*.
 
 La primera vez se crea la base de datos con categorías y productos de ejemplo en:
 `%LOCALAPPDATA%\TiendaBolsas\` (allí están `tienda.db`, `imagenes\`, `backups\` y `errores.log`).
@@ -64,7 +70,7 @@ Para ejecutar las pruebas: `dotnet test` en la carpeta de la solución.
 ```
 TiendaBolsas.exe --datos-demo --capturas C:\ruta\capturas
 ```
-Usa una base de datos temporal y genera ventas e imágenes de ejemplo. Guarda una captura PNG de cada pantalla y el catálogo en PDF, lo que sirve para el informe o la exposición.
+Usa una base de datos temporal, con los usuarios de demostración `admin` y `vendedor`, y genera ventas e imágenes de ejemplo. Guarda una captura PNG de cada pantalla y el catálogo en PDF, lo que sirve para el informe o la exposición.
 
 ### Prueba completa automática (solo Debug)
 
