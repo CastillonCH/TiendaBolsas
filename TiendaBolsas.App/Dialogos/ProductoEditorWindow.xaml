@@ -109,7 +109,6 @@
                     <Button Content="Agregar" a:Ayuda.Icono="&#xE710;" Command="{Binding AgregarPresentacionCommand}" Margin="8,0,0,0"/>
                 </StackPanel>
             </Grid>
-            <!-- Tabla editable: cada celda es un cuadro de texto (un clic y escribes) -->
             <Border BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="10" Padding="10,8">
                 <StackPanel>
                     <Grid Margin="0,0,0,6">

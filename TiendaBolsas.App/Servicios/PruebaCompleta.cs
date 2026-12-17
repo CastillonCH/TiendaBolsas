@@ -61,14 +61,12 @@ public static class PruebaCompleta
         var vm = App.Principal!;
         await Pausa();
 
-        // 1. Abrir caja
         await vm.IrAAsync(typeof(CajaViewModel));
         var caja = (CajaViewModel)vm.VistaActual!;
         caja.MontoApertura = 50;
         await caja.AbrirCommand.ExecuteAsync(null);
         Ver(sesion.CajaActual is not null, "Abrir caja con S/ 50");
 
-        // 2. Nuevo producto con foto (Catálogo → Nuevo producto)
         await vm.IrAAsync(typeof(CatalogoViewModel));
         var catalogo = (CatalogoViewModel)vm.VistaActual!;
         var antes = catalogo.TotalProductos;
@@ -109,7 +107,6 @@ public static class PruebaCompleta
         Capturas.GuardarVentana(main, Path.Combine(carpeta, "02_catalogo_con_el_producto.png"));
         catalogo.Busqueda = "";
 
-        // 3. Venderlo por mayor con boleta y Yape
         await vm.IrAAsync(typeof(PuntoVentaViewModel));
         var pos = (PuntoVentaViewModel)vm.VistaActual!;
         pos.Busqueda = "regalo";
@@ -136,7 +133,6 @@ public static class PruebaCompleta
         var prod = await sp.GetRequiredService<IProductoService>().ObtenerAsync(nuevo!.Id);
         Ver(prod!.StockUnidades == 288, $"Stock baja a 288 ({prod.StockUnidades})");
 
-        // 4. Venta al crédito a un cliente nuevo que da su DNI
         pos.DocumentoRapido = "71234567";
         guion.AlEditarCliente = c => { c.Nombre = "Bodega San Martín"; c.Telefono = "912345678"; c.LimiteCredito = 200; return c; };
         await pos.BuscarDocumentoCommand.ExecuteAsync(null);
@@ -148,7 +144,6 @@ public static class PruebaCompleta
         var cliente = await sp.GetRequiredService<IClienteService>().BuscarPorDocumentoAsync("71234567");
         Ver(cliente?.SaldoDeuda == 15m, $"El cliente queda debiendo S/ 15.00 ({cliente?.SaldoDeuda})");
 
-        // 5. El cliente regresa y paga S/ 10 en efectivo
         await vm.IrAAsync(typeof(ClientesViewModel));
         var clientes = (ClientesViewModel)vm.VistaActual!;
         clientes.Seleccionado = clientes.Clientes.First(c => c.Id == cliente!.Id);
@@ -159,7 +154,6 @@ public static class PruebaCompleta
         await Pausa(500);
         Capturas.GuardarVentana(main, Path.Combine(carpeta, "04_cliente_con_credito.png"));
 
-        // 6. Llega mercadería: 2 docenas a S/ 9.00
         await vm.IrAAsync(typeof(ComprasViewModel));
         var compras = (ComprasViewModel)vm.VistaActual!;
         compras.ProductoElegido = compras.Productos.First(p => p.Id == nuevo.Id);
@@ -170,7 +164,6 @@ public static class PruebaCompleta
         prod = await sp.GetRequiredService<IProductoService>().ObtenerAsync(nuevo.Id);
         Ver(prod!.StockUnidades == 288 - 12 + 24, $"Compra suma 24 und al stock ({prod.StockUnidades})");
 
-        // 7. Se rompieron 3 bolsas
         guion.AjusteSiguiente = (TipoMovimientoStock.Merma, 3, "Bolsas rotas");
         await vm.IrAAsync(typeof(InventarioViewModel));
         var inv = (InventarioViewModel)vm.VistaActual!;
@@ -182,7 +175,6 @@ public static class PruebaCompleta
         Ver(inv.Kardex.Count >= 5, $"Kardex con todos los movimientos ({inv.Kardex.Count})");
         Capturas.GuardarVentana(main, Path.Combine(carpeta, "05_kardex.png"));
 
-        // 8. Anular la boleta (cliente devolvió todo)
         await vm.IrAAsync(typeof(ComprobantesViewModel));
         var comp = (ComprobantesViewModel)vm.VistaActual!;
         comp.Seleccionada = comp.Ventas.First(v => v.NumeroCompleto == "B001-00000001");
@@ -191,7 +183,6 @@ public static class PruebaCompleta
         prod = await sp.GetRequiredService<IProductoService>().ObtenerAsync(nuevo.Id);
         Ver(prod!.StockUnidades == 309, $"Al anular vuelve el stock (+12 → {prod.StockUnidades})");
 
-        // 9. Cierre de caja: 50 inicial + 10 del abono (el Yape no está en el cajón)
         await vm.IrAAsync(typeof(CajaViewModel));
         Ver(caja.Resumen?.EfectivoEsperado == 60m, $"Efectivo esperado S/ 60.00 ({caja.Resumen?.EfectivoEsperado})");
         await Pausa(500);
@@ -201,7 +192,6 @@ public static class PruebaCompleta
         Ver(guion.UltimoInfo?.Contains("cuadrada") == true, $"Cierre: \"{guion.UltimoInfo}\"");
         Ver(sesion.CajaActual is null, "La caja queda cerrada");
 
-        // 10. Vender con caja cerrada → el sistema avisa
         await vm.IrAAsync(typeof(PuntoVentaViewModel));
         pos.AgregarProductoCommand.Execute(pos.Productos.First());
         guion.RespuestaConfirmar = false;
@@ -210,7 +200,6 @@ public static class PruebaCompleta
         guion.RespuestaConfirmar = true;
         pos.Carrito.Clear();
 
-        // 11. Reportes y archivos
         await vm.IrAAsync(typeof(ReportesViewModel));
         var rep = (ReportesViewModel)vm.VistaActual!;
         Ver(rep.Reporte?.CantidadVentas == 1, $"Reporte: 1 venta válida (la anulada no cuenta) → {rep.Reporte?.CantidadVentas}");
@@ -218,7 +207,6 @@ public static class PruebaCompleta
         await sp.GetRequiredService<ICatalogoPdfService>().GenerarAsync(Path.Combine(carpeta, "catalogo.pdf"));
         Ver(File.Exists(Path.Combine(carpeta, "reporte.xlsx")) && File.Exists(Path.Combine(carpeta, "catalogo.pdf")), "Excel y catálogo PDF generados");
 
-        // 12. Un vendedor no ve lo del administrador
         var vendedor = usuarios.First(u => u.Login == "vendedor");
         sesion.Iniciar(vendedor);
         var vmVend = sp.GetRequiredService<MainViewModel>();
