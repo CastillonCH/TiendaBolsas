@@ -10,9 +10,9 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,22,28,28" MaxWidth="1150" HorizontalAlignment="Left">
             <Grid Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Configuración" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Datos que aparecen en tus boletas, conexión con SUNAT, impresora y respaldos." Style="{StaticResource Secundario}"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Datos que aparecen en tus boletas, conexión con SUNAT, impresora y respaldos." Style="{StaticResource Secundario}" FontSize="14"/>
+                    <TextBlock Text="{Binding Version, StringFormat=Versión del sistema: {0}}" Style="{StaticResource Secundario}" FontSize="12"/>
                 </StackPanel>
                 <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="Guardar cambios" Style="{StaticResource BotonPrimario}"
                         a:Ayuda.Icono="&#xE74E;" Command="{Binding GuardarCommand}" Padding="20,11"/>
@@ -89,7 +89,7 @@
                                 </StackPanel>
                                 <StackPanel Margin="6,0,0,0">
                                     <TextBlock Text="IGV (%)" Style="{StaticResource Etiqueta}"/>
-                                    <TextBox Text="{Binding Config.PorcentajeIgv}"/>
+                                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Config.PorcentajeIgv}"/>
                                 </StackPanel>
                             </UniformGrid>
                             <TextBlock Text="En el Nuevo RUS solo se emiten boletas y no se desglosa el IGV." Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,6,0,0"/>
@@ -100,8 +100,21 @@
                     <Border Style="{StaticResource Tarjeta}" Margin="0,18,0,0">
                         <StackPanel>
                             <TextBlock Text="Ticket e impresora" Style="{StaticResource H3}" Margin="0,0,0,14"/>
-                            <TextBlock Text="Impresora de tickets (80 mm)" Style="{StaticResource Etiqueta}"/>
-                            <ComboBox ItemsSource="{Binding Impresoras}" SelectedItem="{Binding Config.Impresora}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="140"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Impresora de tickets" Style="{StaticResource Etiqueta}"/>
+                                    <ComboBox ItemsSource="{Binding Impresoras}" SelectedItem="{Binding Config.Impresora}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Ancho del papel" Style="{StaticResource Etiqueta}"/>
+                                    <ComboBox ItemsSource="{Binding AnchosTicket}" SelectedItem="{Binding Config.AnchoTicketMm}" ItemStringFormat="{}{0} mm"/>
+                                </StackPanel>
+                            </Grid>
                             <TextBlock Text="Si no eliges una, se preguntará cada vez que imprimas." Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,4,0,0"/>
                             <TextBlock Text="Mensaje al pie del ticket" Style="{StaticResource Etiqueta}" Margin="0,12,0,5"/>
                             <TextBox Text="{Binding Config.PieTicket}"/>
@@ -158,7 +171,8 @@
                                        Style="{StaticResource Secundario}" FontSize="12" Margin="0,8,0,10"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Respaldar ahora" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8F7;" Command="{Binding RespaldarCommand}" Margin="0,0,8,0"/>
-                                <Button Content="Abrir carpeta de datos" a:Ayuda.Icono="&#xE838;" Command="{Binding AbrirCarpetaDatosCommand}"/>
+                                <Button Content="Restaurar respaldo" a:Ayuda.Icono="&#xE777;" Command="{Binding RestaurarCommand}" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource BotonFantasma}" Content="Abrir carpeta de datos" a:Ayuda.Icono="&#xE838;" Command="{Binding AbrirCarpetaDatosCommand}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
