@@ -7,6 +7,18 @@
     <AssemblyName>TiendaBolsas</AssemblyName>
     <RootNamespace>TiendaBolsas.App</RootNamespace>
     <ApplicationIcon>Recursos\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>Punto de venta, inventario y boletas electrónicas para tiendas de bolsas y descartables</Description>
+  </PropertyGroup>
+  <!-- Publicación para el cliente: un solo .exe que no necesita instalar .NET -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
