@@ -9,27 +9,105 @@ namespace TiendaBolsas.Data.Servicios;
 
 public class AuthService(IDbContextFactory<AppDbContext> factory) : IAuthService
 {
+    private const int MaxIntentos = 5;
+    private static readonly TimeSpan Bloqueo = TimeSpan.FromMinutes(1);
+    private const string Incorrecto = "Usuario o contraseña incorrectos.";
+
+    /// <summary>Tras 5 intentos fallidos el usuario queda bloqueado 1 minuto (se guarda en la base, no se evita reiniciando).</summary>
     public async Task<Resultado<Usuario>> IniciarSesionAsync(string login, string password)
     {
         await using var db = await factory.CreateDbContextAsync();
         var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Login == login.Trim().ToLower());
-        if (u is null || !PasswordHasher.Verificar(password, u.PasswordHash))
-            return Resultado<Usuario>.Falla("Usuario o contraseña incorrectos.");
+        if (u is null) return Resultado<Usuario>.Falla(Incorrecto);
+        if (u.BloqueadoHasta > DateTime.Now)
+            return Resultado<Usuario>.Falla($"Demasiados intentos fallidos. Espera {SegundosRestantes(u)} s para volver a intentar.");
+        if (!PasswordHasher.Verificar(password, u.PasswordHash))
+        {
+            await RegistrarFalloAsync(db, u);
+            return Resultado<Usuario>.Falla(u.BloqueadoHasta is null
+                ? $"{Incorrecto} Te quedan {MaxIntentos - u.IntentosFallidos} intento(s)."
+                : $"Demasiados intentos fallidos. Espera {SegundosRestantes(u)} s para volver a intentar.");
+        }
         if (!u.Activo) return Resultado<Usuario>.Falla("El usuario está desactivado.");
+        u.IntentosFallidos = 0;
+        u.BloqueadoHasta = null;
+        await db.SaveChangesAsync();
         return Resultado<Usuario>.Ok(u, $"Bienvenido, {u.Nombre}");
     }
 
     public async Task<Resultado> CambiarPasswordAsync(int usuarioId, string actual, string nueva)
     {
         if (PasswordHasher.ValidarPolitica(nueva) is { } errorPolitica) return Resultado.Falla(errorPolitica);
+        if (actual == nueva) return Resultado.Falla("La nueva contraseña debe ser distinta de la actual.");
         await using var db = await factory.CreateDbContextAsync();
         var u = await db.Usuarios.FindAsync(usuarioId);
         if (u is null || !PasswordHasher.Verificar(actual, u.PasswordHash))
             return Resultado.Falla("La contraseña actual no es correcta.");
         u.PasswordHash = PasswordHasher.Hash(nueva);
+        u.DebeCambiarPassword = false;
         await db.SaveChangesAsync();
         return Resultado.Ok("Contraseña actualizada.");
     }
+
+    public async Task<Resultado<string>> GenerarClaveRecuperacionAsync(int usuarioId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await db.Usuarios.FindAsync(usuarioId);
+        if (u is null) return Resultado<string>.Falla("Usuario no encontrado.");
+        if (u.Rol != RolUsuario.Administrador) return Resultado<string>.Falla("Solo los administradores tienen clave de recuperación.");
+        var clave = Claves.GenerarClaveRecuperacion();
+        u.ClaveRecuperacionHash = PasswordHasher.Hash(Claves.Normalizar(clave));
+        await db.SaveChangesAsync();
+        return Resultado<string>.Ok(clave, "Clave de recuperación generada.");
+    }
+
+    public async Task<Resultado<string>> RecuperarConClaveAsync(string login, string clave, string nuevaPassword)
+    {
+        if (PasswordHasher.ValidarPolitica(nuevaPassword) is { } errorPolitica) return Resultado<string>.Falla(errorPolitica);
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Login == login.Trim().ToLower());
+        const string invalido = "Usuario o clave de recuperación incorrectos.";
+        if (u is null) return Resultado<string>.Falla(invalido);
+        if (u.BloqueadoHasta > DateTime.Now)
+            return Resultado<string>.Falla($"Demasiados intentos fallidos. Espera {SegundosRestantes(u)} s.");
+        if (u.Rol != RolUsuario.Administrador || u.ClaveRecuperacionHash is null)
+            return Resultado<string>.Falla("Esta cuenta no tiene clave de recuperación. Pide al administrador que te asigne una contraseña temporal desde Usuarios.");
+        if (!PasswordHasher.Verificar(Claves.Normalizar(clave), u.ClaveRecuperacionHash))
+        {
+            await RegistrarFalloAsync(db, u);
+            return Resultado<string>.Falla(invalido);
+        }
+
+        // La clave usada deja de servir: se entrega una nueva.
+        var nuevaClave = Claves.GenerarClaveRecuperacion();
+        u.PasswordHash = PasswordHasher.Hash(nuevaPassword);
+        u.ClaveRecuperacionHash = PasswordHasher.Hash(Claves.Normalizar(nuevaClave));
+        u.DebeCambiarPassword = false;
+        u.IntentosFallidos = 0;
+        u.BloqueadoHasta = null;
+        u.Activo = true;
+        await db.SaveChangesAsync();
+        return Resultado<string>.Ok(nuevaClave, "Contraseña restablecida.");
+    }
+
+    public async Task<bool> TieneClaveRecuperacionAsync(int usuarioId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Usuarios.AnyAsync(u => u.Id == usuarioId && u.ClaveRecuperacionHash != null);
+    }
+
+    private static async Task RegistrarFalloAsync(AppDbContext db, Usuario u)
+    {
+        u.IntentosFallidos++;
+        if (u.IntentosFallidos >= MaxIntentos)
+        {
+            u.IntentosFallidos = 0;
+            u.BloqueadoHasta = DateTime.Now.Add(Bloqueo);
+        }
+        await db.SaveChangesAsync();
+    }
+
+    private static int SegundosRestantes(Usuario u) => (int)Math.Ceiling((u.BloqueadoHasta!.Value - DateTime.Now).TotalSeconds);
 }
 
 public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioService
@@ -80,6 +158,20 @@ public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioS
         }
         await db.SaveChangesAsync();
         return Resultado.Ok("Usuario guardado.");
+    }
+
+    public async Task<Resultado<string>> RestablecerPasswordAsync(int usuarioId)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var u = await db.Usuarios.FindAsync(usuarioId);
+        if (u is null) return Resultado<string>.Falla("Usuario no encontrado.");
+        var temporal = Claves.GenerarPasswordTemporal();
+        u.PasswordHash = PasswordHasher.Hash(temporal);
+        u.DebeCambiarPassword = true;
+        u.IntentosFallidos = 0;
+        u.BloqueadoHasta = null;
+        await db.SaveChangesAsync();
+        return Resultado<string>.Ok(temporal, $"Contraseña temporal asignada a {u.Nombre}.");
     }
 }
 
