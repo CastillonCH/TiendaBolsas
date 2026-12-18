@@ -1,6 +1,6 @@
 ; Instalador del Sistema Tienda de Bolsas (Inno Setup 6)
 #define Nombre "Tienda de Bolsas"
-#define Version "1.2.0"
+#define Version "1.3.0"
 #define Autor "David Antony Castillon Chumpitaz"
 #define Exe "TiendaBolsas.exe"
 

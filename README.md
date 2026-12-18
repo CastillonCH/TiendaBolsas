@@ -28,7 +28,7 @@ TiendaBolsas.slnx
 │                           (precios por mayor, IGV, validación de RUC/DNI, reglas de boleta/factura)
 ├── TiendaBolsas.Data    → EF Core (AppDbContext), datos iniciales y servicios
 │                           (ventas, caja, inventario, compras, clientes, reportes, PDF, backup)
-├── TiendaBolsas.Sunat   → IFacturadorElectronico: Nubefact y Simulado + FacturadorFactory
+├── TiendaBolsas.Sunat   → IFacturadorElectronico: Nubefact, modo de prueba y "sin proveedor" + FacturadorFactory
 ├── TiendaBolsas.App     → WPF: Vistas, ViewModels, diálogos, tema y servicios de UI
 └── TiendaBolsas.Tests   → Pruebas unitarias y de integración
 ```
@@ -43,24 +43,30 @@ TiendaBolsas.slnx
 - **Compras:** registra el ingreso de mercadería por presentación y recalcula el costo promedio ponderado.
 - **Clientes y créditos (F4):** registro con validación de DNI/RUC (dígito verificador), límite de crédito, estado de cuenta y abonos.
 - **Caja:** apertura, ingresos y gastos, efectivo esperado contra contado, y cierre con sobrante o faltante.
-- **Comprobantes:** estados SUNAT (pendiente, aceptado, rechazado o anulado), reenvío, reimpresión y anulación con devolución de stock.
+- **Comprobantes:** estados SUNAT (pendiente, aceptado, rechazado o anulado), insignia **PRUEBA** para los emitidos en modo de prueba, reenvío, reimpresión y anulación con devolución de stock.
 - **Reportes:** ventas por día, productos más vendidos, medios de pago, ganancia y margen. Se exportan a Excel.
 - **Usuarios y roles:** el Administrador tiene acceso a todo. El Vendedor no ve compras, reportes, usuarios ni configuración.
 - **Configuración:** datos de la empresa, régimen tributario (en Nuevo RUS solo se emiten boletas), series, OSE/PSE, impresora y respaldos.
 - **Seguridad del inicio de sesión:**
   - Las contraseñas se guardan cifradas con PBKDF2 y nunca en texto plano.
-  - Tras 5 intentos fallidos el ingreso se bloquea 30 segundos.
+  - Tras 5 intentos fallidos el usuario se bloquea 1 minuto. El bloqueo se guarda en la base, así que reiniciar el programa no lo evita.
   - Hay un botón para mostrar u ocultar la contraseña, y la pantalla no muestra credenciales.
-  - Si alguien entra con una contraseña de fábrica, el sistema obliga a cambiarla.
+  - Si alguien entra con una contraseña temporal o de fábrica, el sistema obliga a cambiarla.
+- **Recuperar contraseñas:**
+  - Al crear el administrador se muestra **una sola vez** una *clave de recuperación* (`XXXX-XXXX-XXXX-XXXX`) para copiar, guardar o imprimir.
+  - Si el administrador olvida su contraseña: en el ingreso, **¿Olvidaste tu contraseña?** → usuario + clave de recuperación → nueva contraseña. La clave usada deja de servir y se muestra una nueva.
+  - Si un vendedor la olvida: el administrador entra a **Usuarios → Restablecer contraseña** y le entrega una contraseña temporal; al ingresar, el vendedor crea la suya.
+  - En **Configuración → Seguridad de tu cuenta** el administrador puede generar una clave nueva (confirma su contraseña).
+  - No hay correo ni internet de por medio: todo funciona sin conexión. Conviene tener dos administradores.
 - **Logo de la empresa:** se sube en *Configuración* y aparece en el inicio de sesión, el menú, el ticket y el catálogo PDF.
 - **Respaldo automático diario** de la base de datos, conservando los 15 más recientes.
 
 ## Instalación en la PC del cliente
 
-1. Copia `TiendaBolsas-Instalador-1.2.0.exe` a la PC (USB, WhatsApp o Drive).
+1. Copia `TiendaBolsas-Instalador-1.3.0.exe` a la PC (USB, WhatsApp o Drive).
 2. Ábrelo. Como el instalador no tiene firma digital, Windows puede mostrar *"Windows protegió su PC"*: pulsa **Más información → Ejecutar de todas formas**.
 3. Sigue el asistente. No pide permisos de administrador ni necesita internet ni .NET instalado. Se crea el acceso **Tienda de Bolsas** en el menú Inicio (y en el escritorio si se marca).
-4. **Primer uso:** crea la cuenta del administrador. El sistema abre *Configuración* para completar RUC, razón social, dirección, logo, impresora y ancho del ticket (80 o 58 mm).
+4. **Primer uso:** crea la cuenta del administrador y **guarda la clave de recuperación** que aparece. El sistema abre *Configuración* para completar RUC, razón social, dirección, logo, impresora y ancho del ticket (80 o 58 mm).
 5. Registra tus productos en **Catálogo** y abre la caja para empezar a vender.
 
 Los datos quedan en `%LOCALAPPDATA%\TiendaBolsas\` (`tienda.db`, `imagenes\`, `backups\`, `errores.log`). Al desinstalar, los datos **no se borran**; al reinstalar o actualizar se conservan.
@@ -115,12 +121,22 @@ Al guardar, la foto se copia a `%LOCALAPPDATA%\TiendaBolsas\imagenes` (puedes bo
 
 ## Boletas electrónicas (SUNAT)
 
+La facturación tiene tres modos, y en la cabecera una insignia muestra siempre cuál está activo:
+
+| Modo | Qué se puede emitir | Cuándo |
+|---|---|---|
+| **Solo notas de venta** (gris) | Notas de venta internas | Instalación nueva, mientras no hay proveedor contratado |
+| **Modo de prueba** (ámbar) | Boletas y facturas marcadas *BOLETA DE PRUEBA · SIN VALOR TRIBUTARIO*, que no se envían a SUNAT | Para practicar o presentar el sistema |
+| **Emisión real** (verde) | Boletas y facturas enviadas a SUNAT por Nubefact | En producción |
+
+Para pasar a emisión real:
+
 1. La tienda necesita **RUC activo, Clave SOL y domicilio habido**, y debe ser emisor electrónico.
-2. Contrata un **OSE/PSE**, por ejemplo Nubefact. Te dará una **RUTA** y un **TOKEN**, además de un entorno de pruebas.
-3. En *Configuración → Facturación electrónica* elige *Nubefact* y pega la ruta y el token.
+2. Contrata un **OSE/PSE**, por ejemplo Nubefact. Te dará una **RUTA** y un **TOKEN**.
+3. En *Configuración → Facturación electrónica* pega la ruta y el token y pulsa **Activar emisión real**. Los comprobantes de prueba quedan apartados (su serie pasa a `PB001`, `PF001`) y la numeración real empieza en 1.
 4. Las ventas se guardan siempre, aunque no haya internet, y se envían en segundo plano cada 90 segundos. Las que fallan quedan como *pendientes* y se reintentan.
 
-En **modo Simulado** el flujo completo se ve sin conectarse a SUNAT, lo que sirve para presentar el proyecto.
+Si el modo real queda sin ruta o sin token, los comprobantes se quedan *pendientes*: nunca se marcan como aceptados sin haber pasado por SUNAT.
 
 Reglas implementadas: una boleta mayor a S/ 700 exige identificar al cliente, una factura exige RUC válido, el Nuevo RUS no puede emitir facturas, los correlativos no tienen huecos y nunca se borra una venta (se anula).
 
