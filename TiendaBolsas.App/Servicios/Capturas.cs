@@ -73,7 +73,21 @@ public static class Capturas
             await Esperar(600);
             Guardar(cobro, Path.Combine(carpeta, "21_cobro.png"));
             cobro.Close();
+
+            pos.VentaExitosa = new VentaExito("Boleta B001-00000009", $"S/ {pos.Total:N2}", "Vuelto: S/ 1.72");
+            await Esperar(1000);
+            Guardar(main, Path.Combine(carpeta, "24_venta_registrada.png"));
+            pos.VentaExitosa = null;
         }
+
+        // Clave de recuperación (se muestra una sola vez al crear el administrador)
+        var clave = new SecretoWindow("Tu clave de recuperación",
+            "Si olvidas tu contraseña, esta clave te permite crear una nueva desde \"¿Olvidaste tu contraseña?\".",
+            Core.Reglas.Claves.GenerarClaveRecuperacion(), "Usuario: admin", exigirConfirmacion: true);
+        clave.Show();
+        await Esperar(700);
+        Guardar(clave, Path.Combine(carpeta, "25_clave_recuperacion.png"));
+        clave.Hide();
 
         // Editor de producto
         var editorVm = sp.GetRequiredService<ProductoEditorViewModel>();

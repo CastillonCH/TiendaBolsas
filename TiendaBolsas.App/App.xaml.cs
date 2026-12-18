@@ -23,6 +23,8 @@ public partial class App : Application
     public static MainViewModel? Principal { get; private set; }
     /// <summary>Base de datos temporal con usuarios y ventas de ejemplo (--datos-demo).</summary>
     public static bool ModoDemo { get; private set; }
+    /// <summary>Capturas o prueba completa: sin pausas de animación.</summary>
+    public static bool ModoAutomatico { get; private set; }
     public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
     private static Mutex? _instancia;
 
@@ -43,6 +45,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Registrar(a.ExceptionObject as Exception);
 
         ModoDemo = e.Args.Contains("--datos-demo");
+        ModoAutomatico = e.Args.Contains("--capturas") || e.Args.Contains("--prueba-completa");
         if (!ModoDemo && !TomarInstanciaUnica(esperar: e.Args.Contains("--reinicio")))
         {
             MessageBox.Show("El sistema ya está abierto. Revisa la barra de tareas.", "Tienda de Bolsas", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -53,6 +56,9 @@ public partial class App : Application
         var iCarpeta = Array.IndexOf(e.Args, "--carpeta-datos");
         var carpeta = iCarpeta >= 0 && e.Args.Length > iCarpeta + 1 ? e.Args[iCarpeta + 1]
             : ModoDemo ? Path.Combine(Path.GetTempPath(), "TiendaBolsasDemo") : null;
+        // Las pruebas automáticas empiezan siempre con datos de demostración limpios.
+        if (ModoAutomatico && iCarpeta < 0 && carpeta is not null && Directory.Exists(carpeta))
+            try { Directory.Delete(carpeta, recursive: true); } catch (IOException) { /* en uso: se reutiliza */ }
         var rutas = new RutasApp(carpeta);
         Servicios = ConfigurarServicios(rutas, e.Args.Contains("--prueba-completa"));
 
@@ -189,8 +195,8 @@ public partial class App : Application
     {
         _instancia = new Mutex(true, @"Local\TiendaBolsas.Instancia", out var creada);
         if (creada) return true;
-        if (!esperar) return false;
-        try { return _instancia.WaitOne(TimeSpan.FromSeconds(10)); }
+        // Si la instancia anterior se cerró de golpe, el mutex queda abandonado y se puede tomar.
+        try { return _instancia.WaitOne(esperar ? TimeSpan.FromSeconds(10) : TimeSpan.Zero); }
         catch (AbandonedMutexException) { return true; }
     }
 
