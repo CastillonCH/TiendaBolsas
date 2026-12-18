@@ -50,6 +50,7 @@ public partial class MainViewModel : VistaModeloBase
     [ObservableProperty] private Aviso? _aviso;
     [ObservableProperty] private string _modoFacturacion = "";
     [ObservableProperty] private string _tituloActual = "";
+    [ObservableProperty] private bool _menuCompacto;
     [ObservableProperty] private System.Windows.Media.ImageSource? _logo;
     [ObservableProperty] private string _iconoActual = "";
 
@@ -114,7 +115,13 @@ public partial class MainViewModel : VistaModeloBase
     public override async Task CargarAsync()
     {
         await RefrescarEncabezadoAsync();
-        await NavegarAsync(Menu[0]);
+        var c = await _config.ObtenerAsync();
+        if (!App.ModoDemo && _sesion.EsAdministrador && c.Ruc == Core.Reglas.ValidadorDocumento.RucPendiente)
+        {
+            await IrAAsync(typeof(ConfiguracionViewModel));
+            Dialogos.Info("Bienvenido", "Antes de vender, completa los datos de tu empresa: RUC, razón social, nombre comercial y dirección. Aparecerán en tus boletas y en el ticket.");
+        }
+        else await NavegarAsync(Menu[0]);
         _ = EnviarPendientesAsync();
     }
 
