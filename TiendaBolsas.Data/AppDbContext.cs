@@ -52,7 +52,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Compra>().HasMany(c => c.Detalles).WithOne().HasForeignKey(d => d.CompraId);
         b.Entity<Caja>().HasMany(c => c.Movimientos).WithOne().HasForeignKey(m => m.CajaId);
         b.Entity<Serie>().HasIndex(s => s.Codigo).IsUnique();
-        b.Entity<Configuracion>().Ignore(c => c.AfectoIgv).Ignore(c => c.PuedeEmitirFactura);
+        b.Entity<Configuracion>().Ignore(c => c.AfectoIgv).Ignore(c => c.PuedeEmitirFactura).Ignore(c => c.EmiteElectronicos);
         b.Entity<MovimientoStock>().HasIndex(m => new { m.ProductoId, m.Fecha });
     }
 }

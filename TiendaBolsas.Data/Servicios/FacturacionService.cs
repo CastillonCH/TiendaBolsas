@@ -49,7 +49,7 @@ public class FacturacionService(IDbContextFactory<AppDbContext> factory, IFactur
         var comp = await EnviarAsync(db, facturador, config, ventaId, CancellationToken.None);
         if (comp is null) return Resultado.Falla("La venta no tiene comprobante electrónico.");
         return comp.Estado == EstadoComprobante.Aceptado
-            ? Resultado.Ok("Comprobante aceptado por SUNAT.")
+            ? Resultado.Ok(comp.EsPrueba ? "Comprobante generado en modo de prueba (no se envió a SUNAT)." : "Comprobante aceptado por SUNAT.")
             : Resultado.Falla($"Estado: {comp.Estado}. {comp.Mensaje}");
     }
 
@@ -73,7 +73,14 @@ public class FacturacionService(IDbContextFactory<AppDbContext> factory, IFactur
         }
 
         var c = venta.Comprobante;
+        if (resp.Estado == EstadoComprobante.Pendiente)   // sin proveedor: no cuenta como intento
+        {
+            c.Mensaje = resp.Mensaje;
+            await db.SaveChangesAsync(ct);
+            return c;
+        }
         c.Intentos++;
+        c.EsPrueba = facturador.EsPrueba;
         c.FechaEnvio = DateTime.Now;
         c.Estado = resp.Estado;
         c.Mensaje = resp.Mensaje;

@@ -35,6 +35,9 @@ public static class DbInicializador
         await using var db = await factory.CreateDbContextAsync();
         await db.Database.MigrateAsync();
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+        // Comprobantes simulados de versiones anteriores: se marcan como de prueba.
+        await db.Database.ExecuteSqlRawAsync(
+            "UPDATE Comprobantes SET EsPrueba = 1 WHERE EsPrueba = 0 AND Mensaje LIKE '[SIMULADO]%'");
 
         if (await db.Configuraciones.AnyAsync()) return;
 
@@ -54,7 +57,8 @@ public static class DbInicializador
             Direccion = "Mercado Central, Puesto 000 - Lima",
             Telefono = "999 999 999",
             Regimen = RegimenTributario.Mype,
-            ModoFacturacion = ModoFacturacion.Simulado
+            // Instalación real: solo notas de venta hasta configurar el proveedor. La demo usa el modo de prueba.
+            ModoFacturacion = datosDemo ? ModoFacturacion.Simulado : ModoFacturacion.Desactivada
         });
 
         db.Series.AddRange(
