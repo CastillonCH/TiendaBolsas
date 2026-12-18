@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using TiendaBolsas.App.Servicios;
 using TiendaBolsas.Core.Entidades;
 using TiendaBolsas.Core.Interfaces;
+using TiendaBolsas.Core.Reglas;
 
 namespace TiendaBolsas.App.VistasModelo;
 
@@ -49,10 +50,7 @@ public partial class CatalogoViewModel(
         if (CategoriaSeleccionada is { Id: > 0 } c) q = q.Where(p => p.CategoriaId == c.Id);
         if (!string.IsNullOrWhiteSpace(Busqueda))
         {
-            var f = Busqueda.Trim().ToLower();
-            q = q.Where(p => p.Nombre.ToLower().Contains(f) || p.Codigo.ToLower().Contains(f)
-                             || (p.Medida ?? "").ToLower().Contains(f) || (p.Color ?? "").ToLower().Contains(f)
-                             || (p.Material ?? "").ToLower().Contains(f));
+            q = q.Where(p => Texto.Coincide(Busqueda, p.Nombre, p.Codigo, p.Medida, p.Color, p.Material, p.Descripcion, p.Categoria?.Nombre));
         }
         Productos.Clear();
         foreach (var p in q) Productos.Add(p);
@@ -206,9 +204,21 @@ public partial class ProductoEditorViewModel(IProductoService productos, ICatego
     private void ElegirImagen()
     {
         var ruta = App.Dialogos.AbrirImagen();
-        if (ruta is null) return;
-        RutaImagenNueva = ruta;
-        QuitarImagen = false;
+        if (ruta is not null) UsarImagen(ruta);
+    }
+
+    /// <summary>Prepara la foto (cuadrada, centrada, fondo blanco) antes de mostrarla y guardarla.</summary>
+    public void UsarImagen(string ruta)
+    {
+        try
+        {
+            RutaImagenNueva = Imagenes.NormalizarProducto(ruta);
+            QuitarImagen = false;
+        }
+        catch
+        {
+            Error = "No se pudo abrir esa imagen. Usa una foto JPG o PNG.";
+        }
     }
 
     [RelayCommand]
