@@ -37,11 +37,11 @@
                                         <Button Style="{StaticResource BotonTarjeta}" Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" ToolTip="Clic para agregar la presentación más pequeña">
                                             <StackPanel>
-                                                <Border Height="118" CornerRadius="13,13,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                                <Border Height="150" CornerRadius="13,13,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
                                                     <Grid>
                                                         <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" Opacity="0.9"
                                                                    FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=300}" Stretch="UniformToFill"/>
+                                                        <Border Background="White" Visibility="{Binding Imagen, Converter={StaticResource VisibleSi}}"><Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=300}" Stretch="Uniform" Margin="4" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
                                                         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" CornerRadius="8" Padding="7,2" Background="#CC0F172A">
                                                             <TextBlock Text="{Binding StockUnidades, StringFormat={}{0:N0} und}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                                                         </Border>
@@ -121,41 +121,36 @@
                     </StackPanel>
 
                     <!-- Cliente -->
-                    <Border Background="{StaticResource SuperficieAlterna}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,12,0,0">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimarioClaro}">
-                                    <TextBlock Text="&#xE77B;" Style="{StaticResource Icono}" Foreground="{StaticResource Primario}" HorizontalAlignment="Center" FontSize="14"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Cliente.Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Secundario}" FontSize="11.5">
-                                            <Run Text="{Binding Cliente.TipoDocumento, Converter={StaticResource EnumTexto}, Mode=OneWay}"/>
-                                            <Run Text="{Binding Cliente.NumeroDocumento, Mode=OneWay}"/>
-                                        </TextBlock>
-                                        <TextBlock Text="{Binding Cliente.SaldoDeuda, StringFormat=· Debe S/ {0:N2}}" FontSize="11.5" Margin="4,0,0,0"
-                                                   Foreground="{StaticResource Peligro}" FontWeight="SemiBold"
-                                                   Visibility="{Binding Cliente.SaldoDeuda, Converter={StaticResource VisibleSi}}"/>
-                                    </StackPanel>
+                    <Border Background="{StaticResource SuperficieAlterna}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="2,0,8,0">
+                                <TextBlock Text="{Binding Cliente.Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Secundario}" FontSize="11.5">
+                                        <Run Text="{Binding Cliente.TipoDocumento, Converter={StaticResource EnumTexto}, Mode=OneWay}"/>
+                                        <Run Text="{Binding Cliente.NumeroDocumento, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Cliente.SaldoDeuda, StringFormat=· Debe S/ {0:N2}}" FontSize="11.5" Margin="4,0,0,0"
+                                               Foreground="{StaticResource Peligro}" FontWeight="SemiBold"
+                                               Visibility="{Binding Cliente.SaldoDeuda, Converter={StaticResource VisibleSi}}"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                    <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE721;" Command="{Binding ElegirClienteCommand}" ToolTip="Buscar cliente" Margin="0,0,6,0"/>
-                                    <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE72C;" Command="{Binding ClienteVariosCommand}" ToolTip="Volver a 'Clientes varios'"/>
-                                </StackPanel>
-                            </Grid>
-                            <TextBox Text="{Binding DocumentoRapido, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,0" Padding="8,6"
-                                     a:Ayuda.Icono="&#xE8D4;" a:Ayuda.Placeholder="DNI o RUC + Enter (busca o registra)">
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Text="{Binding DocumentoRapido, UpdateSourceTrigger=PropertyChanged}" Width="140" Padding="8,6"
+                                     a:Ayuda.Icono="&#xE8D4;" a:Ayuda.Placeholder="DNI / RUC + Enter" ToolTip="Escribe el DNI o RUC y presiona Enter: busca al cliente o lo registra">
                                 <TextBox.InputBindings>
                                     <KeyBinding Key="Enter" Command="{Binding BuscarDocumentoCommand}"/>
                                 </TextBox.InputBindings>
                             </TextBox>
-                        </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="6,0,0,0">
+                                <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE721;" Command="{Binding ElegirClienteCommand}" ToolTip="Buscar cliente" Margin="0,0,6,0"/>
+                                <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE72C;" Command="{Binding ClienteVariosCommand}" ToolTip="Volver a 'Clientes varios'"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
                 </StackPanel>
 
@@ -227,7 +222,7 @@
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
                                                     <Button Style="{StaticResource BotonIcono}" Width="30" Height="32" a:Ayuda.Icono="&#xE738;"
                                                             Command="{Binding DataContext.DecrementarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                                    <TextBox Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged, Delay=400}" Width="58" Margin="4,0" Padding="4,5"
+                                                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged, Delay=400}" Width="58" Margin="4,0" Padding="4,5"
                                                              HorizontalContentAlignment="Center" FontWeight="SemiBold"/>
                                                     <Button Style="{StaticResource BotonIcono}" Width="30" Height="32" a:Ayuda.Icono="&#xE710;"
                                                             Command="{Binding DataContext.IncrementarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
