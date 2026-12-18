@@ -103,6 +103,10 @@ public partial class PuntoVentaViewModel(
     [ObservableProperty] private decimal _opGravada;
     [ObservableProperty] private int _cantidadItems;
     [ObservableProperty] private bool _puedeFactura = true;
+    [ObservableProperty] private bool _puedeBoleta = true;
+    [ObservableProperty] private bool _enModoPrueba;
+    [ObservableProperty] private string? _motivoSinBoleta;
+    [ObservableProperty] private VentaExito? _ventaExitosa;
     [ObservableProperty] private bool _cajaAbierta;
     [ObservableProperty] private string _documentoRapido = "";
     [ObservableProperty] private LineaCarrito? _lineaSeleccionada;
@@ -113,7 +117,11 @@ public partial class PuntoVentaViewModel(
     {
         _config = await configuracion.ObtenerAsync();
         PuedeFactura = _config.PuedeEmitirFactura;
-        if (!PuedeFactura && TipoComprobante == TipoComprobante.Factura) TipoComprobante = TipoComprobante.Boleta;
+        PuedeBoleta = _config.EmiteElectronicos;
+        EnModoPrueba = _config.ModoFacturacion == ModoFacturacion.Simulado;
+        MotivoSinBoleta = PuedeBoleta ? null : "Activa la facturación electrónica en Configuración para emitir boletas y facturas.";
+        if (!PuedeBoleta) TipoComprobante = TipoComprobante.NotaVenta;
+        else if (!PuedeFactura && TipoComprobante == TipoComprobante.Factura) TipoComprobante = TipoComprobante.Boleta;
         OnPropertyChanged(nameof(AfectoIgv));
         CajaAbierta = sesion.CajaActual is not null;
 
@@ -279,6 +287,13 @@ public partial class PuntoVentaViewModel(
 
     private bool PuedeCobrar() => Carrito.Count > 0 && Total > 0;
 
+    private static string NombreComprobante(TipoComprobante tipo) => tipo switch
+    {
+        TipoComprobante.Boleta => "Boleta",
+        TipoComprobante.Factura => "Factura",
+        _ => "Nota de venta"
+    };
+
     [RelayCommand(CanExecute = nameof(PuedeCobrar))]
     private async Task CobrarAsync()
     {
@@ -314,8 +329,13 @@ public partial class PuntoVentaViewModel(
             RecalcularTotales();
             notificador.Exito(r.Mensaje + (r.Valor!.Vuelto > 0 ? $"  Vuelto: S/ {r.Valor.Vuelto:N2}" : ""));
 
-            if (r.Valor.TipoComprobante != TipoComprobante.NotaVenta)
-                await facturacion.ProcesarPendientesAsync();
+            VentaExitosa = new VentaExito(
+                $"{NombreComprobante(r.Valor.TipoComprobante)} {r.Valor.NumeroCompleto}",
+                $"S/ {r.Valor.Total:N2}",
+                r.Valor.Vuelto > 0 ? $"Vuelto: S/ {r.Valor.Vuelto:N2}" : null);
+            var envio = r.Valor.TipoComprobante != TipoComprobante.NotaVenta ? facturacion.ProcesarPendientesAsync() : Task.CompletedTask;
+            await Task.WhenAll(envio, Task.Delay(App.ModoAutomatico ? 0 : 1400));
+            VentaExitosa = null;
 
             var venta = await ventas.ObtenerAsync(r.Valor.Id);
             if (venta is not null) await Dialogos.MostrarTicketAsync(venta);
@@ -328,3 +348,6 @@ public partial class PuntoVentaViewModel(
         });
     }
 }
+
+/// <summary>Datos de la animación de venta registrada.</summary>
+public record VentaExito(string Titulo, string Total, string? Vuelto);

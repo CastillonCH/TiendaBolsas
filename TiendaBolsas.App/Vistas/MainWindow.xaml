@@ -12,7 +12,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ===== Barra lateral ===== -->
-        <Border Background="{StaticResource Sidebar}">
+        <Border Background="{StaticResource SidebarDegradado}">
             <DockPanel>
                 <StackPanel x:Name="Cabecera" DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,24,16,26">
                     <Border Width="42" Height="42" CornerRadius="10" Background="#14FFFFFF" ClipToBounds="True">
@@ -75,6 +75,7 @@
                 <RowDefinition/>
             </Grid.RowDefinitions>
 
+            <Border Height="3" VerticalAlignment="Top" Background="{StaticResource LineaMarca}" Panel.ZIndex="1"/>
             <Border Background="{StaticResource Superficie}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="28,14">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -87,12 +88,34 @@
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Border Style="{StaticResource Insignia}" Background="{StaticResource InfoClaro}" Margin="0,0,10,0" Padding="10,5">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icono}" FontSize="12" Foreground="{StaticResource Info}" Margin="0,0,6,0"/>
-                                <TextBlock Text="{Binding ModoFacturacion}" Foreground="{StaticResource Info}" FontSize="12" FontWeight="SemiBold"/>
-                            </StackPanel>
-                        </Border>
+                        <!-- Estado de la facturación: verde real, ámbar prueba, gris solo notas de venta -->
+                        <Button x:Name="InsigniaFacturacion" Style="{StaticResource BotonTarjeta}" Margin="0,0,10,0" Command="{Binding IrAFacturacionCommand}"
+                                ToolTip="Estado de la facturación electrónica">
+                            <Border CornerRadius="10" Padding="10,5">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource SuperficieAlterna}"/>
+                                        <Setter Property="TextElement.Foreground" Value="{StaticResource TextoSecundario}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ModoActual}" Value="Nubefact">
+                                                <Setter Property="Background" Value="{StaticResource ExitoClaro}"/>
+                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Exito}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ModoActual}" Value="Simulado">
+                                                <Setter Property="Background" Value="{StaticResource AdvertenciaClaro}"/>
+                                                <Setter Property="TextElement.Foreground" Value="{StaticResource Advertencia}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="PuntoFacturacion" Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center"
+                                             Fill="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                                    <TextBlock Text="{Binding ModoFacturacion}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
                         <Border Padding="10,5" CornerRadius="10">
                             <Border.Style>
                                 <Style TargetType="Border">
@@ -124,11 +147,11 @@
                 </Grid>
             </Border>
 
-            <ContentControl Grid.Row="1" Content="{Binding VistaActual}" Focusable="False"/>
+            <ContentControl x:Name="Pagina" Grid.Row="1" Content="{Binding VistaActual}" Focusable="False"/>
 
             <!-- Aviso (toast) -->
-            <Border Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,28" MaxWidth="460"
-                    CornerRadius="12" Padding="16,12" Effect="{StaticResource SombraFuerte}"
+            <Border x:Name="Toast" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,28" MaxWidth="460"
+                    CornerRadius="12" Padding="16,12,16,14" Effect="{StaticResource SombraFuerte}" ClipToBounds="False"
                     Visibility="{Binding Aviso, Converter={StaticResource VisibleSi}}">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -143,10 +166,17 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE946;" Style="{StaticResource Icono}" Foreground="White" Margin="0,0,10,0"/>
-                    <TextBlock Text="{Binding Aviso.Mensaje}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="400"/>
-                </StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="IconoToast" Text="&#xE73E;" Style="{StaticResource Icono}" Foreground="White" Margin="0,0,10,0" FontSize="16"/>
+                        <TextBlock Text="{Binding Aviso.Mensaje}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="400"/>
+                    </StackPanel>
+                    <!-- Tiempo restante del aviso -->
+                    <Border x:Name="BarraToast" Height="3" CornerRadius="2" Background="#66FFFFFF" VerticalAlignment="Bottom"
+                            Margin="0,0,0,-9" RenderTransformOrigin="0,0.5">
+                        <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+                    </Border>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

@@ -49,6 +49,7 @@ public partial class MainViewModel : VistaModeloBase
     [ObservableProperty] private string _fechaHora = "";
     [ObservableProperty] private Aviso? _aviso;
     [ObservableProperty] private string _modoFacturacion = "";
+    [ObservableProperty] private Core.Enums.ModoFacturacion _modoActual = Core.Enums.ModoFacturacion.Desactivada;
     [ObservableProperty] private string _tituloActual = "";
     [ObservableProperty] private bool _menuCompacto;
     [ObservableProperty] private System.Windows.Media.ImageSource? _logo;
@@ -92,7 +93,7 @@ public partial class MainViewModel : VistaModeloBase
         notificador.NuevoAviso += async (_, a) =>
         {
             Aviso = a;
-            await Task.Delay(a.Tipo == TipoAviso.Error ? 6000 : 3500);
+            await Task.Delay(DuracionAviso(a));
             if (Aviso == a) Aviso = null;
         };
 
@@ -104,11 +105,23 @@ public partial class MainViewModel : VistaModeloBase
         _envio.Start();
     }
 
+    public static int DuracionAviso(Aviso a) => a.Tipo == TipoAviso.Error ? 6000 : 3500;
+
+    [RelayCommand]
+    private Task IrAFacturacionAsync() =>
+        _sesion.EsAdministrador ? IrAAsync(typeof(ConfiguracionViewModel)) : Task.CompletedTask;
+
     public async Task RefrescarEncabezadoAsync()
     {
         var c = await _config.ObtenerAsync();
         NombreTienda = string.IsNullOrWhiteSpace(c.NombreComercial) ? c.RazonSocial : c.NombreComercial;
-        ModoFacturacion = c.ModoFacturacion == Core.Enums.ModoFacturacion.Simulado ? "SUNAT: modo pruebas" : "SUNAT: Nubefact";
+        ModoActual = c.ModoFacturacion;
+        ModoFacturacion = c.ModoFacturacion switch
+        {
+            Core.Enums.ModoFacturacion.Nubefact => "SUNAT: emisión real",
+            Core.Enums.ModoFacturacion.Simulado => "MODO PRUEBA: sin SUNAT",
+            _ => "Solo notas de venta"
+        };
         Logo = global::TiendaBolsas.App.Servicios.Logo.Obtener();
     }
 

@@ -5,6 +5,7 @@
     <UserControl.InputBindings>
         <KeyBinding Key="F9" Command="{Binding CobrarCommand}"/>
     </UserControl.InputBindings>
+    <Grid>
     <Grid Margin="24,20,24,24">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -32,7 +33,8 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Width="196" Margin="0,0,14,14" Background="{StaticResource Superficie}" CornerRadius="14"
-                                        BorderBrush="{StaticResource Borde}" BorderThickness="1" Effect="{StaticResource Sombra}">
+                                        BorderBrush="{StaticResource Borde}" BorderThickness="1" Effect="{StaticResource Sombra}"
+                                        a:Animar.Entrada="True" a:Animar.Elevar="True">
                                     <StackPanel>
                                         <Button Style="{StaticResource BotonTarjeta}" Command="{Binding DataContext.AgregarProductoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" ToolTip="Clic para agregar la presentación más pequeña">
@@ -114,10 +116,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                         <RadioButton Style="{StaticResource Segmento}" Content="Nota de venta" GroupName="TipoComp"
                                      IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=NotaVenta}"/>
-                        <RadioButton Style="{StaticResource Segmento}" Content="Boleta" GroupName="TipoComp"
-                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Boleta}"/>
+                        <RadioButton Style="{StaticResource Segmento}" Content="Boleta" GroupName="TipoComp" IsEnabled="{Binding PuedeBoleta}"
+                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Boleta}"
+                                     ToolTip="{Binding MotivoSinBoleta}" ToolTipService.ShowOnDisabled="True"/>
                         <RadioButton Style="{StaticResource Segmento}" Content="Factura" GroupName="TipoComp" IsEnabled="{Binding PuedeFactura}"
-                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Factura}"/>
+                                     IsChecked="{Binding TipoComprobante, Converter={StaticResource EnumABool}, ConverterParameter=Factura}"
+                                     ToolTip="{Binding MotivoSinBoleta}" ToolTipService.ShowOnDisabled="True"/>
+                        <Border CornerRadius="6" Padding="7,2" Margin="8,0,0,0" Background="{StaticResource AdvertenciaClaro}" VerticalAlignment="Center"
+                                Visibility="{Binding EnModoPrueba, Converter={StaticResource VisibleSi}}" ToolTip="Las boletas y facturas no se envían a SUNAT">
+                            <TextBlock Text="PRUEBA" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource Advertencia}"/>
+                        </Border>
                     </StackPanel>
 
                     <!-- Cliente -->
@@ -168,7 +176,7 @@
                         </Grid>
                         <Grid Margin="0,8,0,12">
                             <TextBlock Text="TOTAL" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding Total, StringFormat=S/ {0:N2}}" FontSize="30" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{StaticResource Texto}"/>
+                            <TextBlock Text="{Binding Total, StringFormat=S/ {0:N2}}" FontSize="30" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{StaticResource Texto}" a:Animar.Pulso="True"/>
                         </Grid>
                         <Button Content="Cobrar  (F9)" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8C7;" FontSize="16" Padding="16,14"
                                 HorizontalContentAlignment="Center" Command="{Binding CobrarCommand}" a:Ayuda.Radio="12"/>
@@ -181,7 +189,7 @@
                         <ItemsControl ItemsSource="{Binding Carrito}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="0,10">
+                                    <Border BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1" Padding="0,10" a:Animar.Entrada="True">
                                         <Grid>
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
@@ -246,5 +254,29 @@
                 </Grid>
             </DockPanel>
         </Border>
+    </Grid>
+
+    <!-- Venta registrada: celebración breve antes del ticket -->
+    <Grid x:Name="CapaExito" Visibility="{Binding VentaExitosa, Converter={StaticResource VisibleSi}}" Background="#B30F172A">
+        <Border x:Name="TarjetaExito" Background="{StaticResource Superficie}" CornerRadius="22" Padding="44,34" HorizontalAlignment="Center"
+                VerticalAlignment="Center" Effect="{StaticResource SombraFuerte}" MinWidth="360">
+            <StackPanel>
+                <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                    <Ellipse x:Name="OndaExito" Fill="{StaticResource ExitoClaro}" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Ellipse Width="72" Height="72" Fill="{StaticResource Exito}"/>
+                    <TextBlock x:Name="CheckExito" Text="&#xE73E;" Style="{StaticResource Icono}" FontSize="36" Foreground="White" HorizontalAlignment="Center"/>
+                </Grid>
+                <TextBlock Text="¡Venta registrada!" Style="{StaticResource H2}" FontSize="22" HorizontalAlignment="Center" Margin="0,18,0,4"/>
+                <TextBlock Text="{Binding VentaExitosa.Titulo}" Style="{StaticResource Secundario}" HorizontalAlignment="Center" FontSize="13.5"/>
+                <TextBlock Text="{Binding VentaExitosa.Total}" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Primario}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                <Border CornerRadius="10" Background="{StaticResource AcentoClaro}" Padding="14,6" Margin="0,10,0,0" HorizontalAlignment="Center"
+                        Visibility="{Binding VentaExitosa.Vuelto, Converter={StaticResource VisibleSi}}">
+                    <TextBlock Text="{Binding VentaExitosa.Vuelto}" FontSize="16" FontWeight="Bold" Foreground="#92400E"/>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
     </Grid>
 </UserControl>
