@@ -15,6 +15,12 @@ public class Usuario : EntidadBase
     public RolUsuario Rol { get; set; } = RolUsuario.Vendedor;
     public bool Activo { get; set; } = true;
     public DateTime FechaCreacion { get; set; } = DateTime.Now;
+    /// <summary>Hash de la clave de recuperación (solo administradores).</summary>
+    public string? ClaveRecuperacionHash { get; set; }
+    /// <summary>Contraseña temporal asignada por el administrador: se pide cambiarla al ingresar.</summary>
+    public bool DebeCambiarPassword { get; set; }
+    public int IntentosFallidos { get; set; }
+    public DateTime? BloqueadoHasta { get; set; }
 }
 
 public class Categoria : EntidadBase

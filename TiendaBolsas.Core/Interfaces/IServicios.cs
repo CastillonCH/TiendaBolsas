@@ -19,6 +19,11 @@ public interface IAuthService
 {
     Task<Resultado<Usuario>> IniciarSesionAsync(string login, string password);
     Task<Resultado> CambiarPasswordAsync(int usuarioId, string actual, string nueva);
+    /// <summary>Crea una clave de recuperación nueva (la anterior deja de servir). Devuelve la clave para mostrarla una sola vez.</summary>
+    Task<Resultado<string>> GenerarClaveRecuperacionAsync(int usuarioId);
+    /// <summary>Administrador que olvidó su contraseña: la cambia con su clave de recuperación y recibe una clave nueva.</summary>
+    Task<Resultado<string>> RecuperarConClaveAsync(string login, string clave, string nuevaPassword);
+    Task<bool> TieneClaveRecuperacionAsync(int usuarioId);
 }
 
 public interface IUsuarioService
@@ -26,6 +31,8 @@ public interface IUsuarioService
     Task<List<Usuario>> ListarAsync();
     Task<bool> HayUsuariosAsync();
     Task<Resultado> GuardarAsync(Usuario usuario, string? nuevaPassword);
+    /// <summary>Asigna una contraseña temporal que el usuario debe cambiar al ingresar. Devuelve la contraseña temporal.</summary>
+    Task<Resultado<string>> RestablecerPasswordAsync(int usuarioId);
 }
 
 public interface ICategoriaService

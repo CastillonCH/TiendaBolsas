@@ -50,6 +50,8 @@ public partial class LoginWindow : Window
         if (e.Key == Key.Enter) await _vm.CrearAdministradorAsync(TxtNueva.Password, TxtRepetir.Password);
     }
 
+    private async void Recuperar_Click(object sender, RoutedEventArgs e) => await _vm.RecuperarAsync();
+
     private void Salir_Click(object sender, RoutedEventArgs e) => Close();
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

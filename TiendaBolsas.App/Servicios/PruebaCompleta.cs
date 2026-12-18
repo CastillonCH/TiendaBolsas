@@ -292,5 +292,10 @@ public class DialogosGuion(IServiceProvider sp) : IDialogos
     public (decimal Monto, string Concepto)? PedirMovimientoCaja(bool ingreso) => null;
     public (string Actual, string Nueva)? PedirCambioPassword() => null;
     public string? PedirNuevaPassword(string motivo) => null;
+    public string? PedirPasswordActual(string motivo) => null;
+    public string? UltimaClave { get; private set; }
+    public void MostrarClaveRecuperacion(string clave, string login) => UltimaClave = clave;
+    public void MostrarPasswordTemporal(string nombre, string login, string temporal) => UltimaClave = temporal;
+    public Task<bool> RecuperarPasswordAsync(string loginInicial) => Task.FromResult(false);
 }
 #endif
