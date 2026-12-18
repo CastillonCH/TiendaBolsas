@@ -4,21 +4,56 @@
              xmlns:a="clr-namespace:TiendaBolsas.App.Ayudas">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="28,24,28,28">
-            <!-- Encabezado -->
-            <Grid Margin="0,0,0,22">
-                <StackPanel>
-                    <TextBlock Text="{Binding Saludo}" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Este es el resumen de tu tienda hoy." Style="{StaticResource Secundario}" Margin="0,4,0,0"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="Revisar inventario" a:Ayuda.Icono="&#xE7B8;" Command="{Binding IrAInventarioCommand}" Margin="0,0,10,0"/>
-                    <Button Content="Nueva venta  (F2)" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE7BF;" Command="{Binding IrAVenderCommand}" Padding="18,10"/>
-                </StackPanel>
-            </Grid>
+            <!-- Encabezado con degradado -->
+            <Border CornerRadius="18" Background="{StaticResource Heroe}" Padding="28,24" Margin="0,0,0,18" ClipToBounds="True"
+                    a:Animar.Entrada="True" Effect="{StaticResource Sombra}">
+                <Grid>
+                    <!-- Círculos decorativos -->
+                    <Ellipse Width="220" Height="220" Fill="#14FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-110,120,0"/>
+                    <Ellipse Width="140" Height="140" Fill="#1AF59E0B" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-40,-80"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Fecha}" Foreground="#99F6E4" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Saludo}" Foreground="White" FontSize="28" FontWeight="Bold" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Frase}" Foreground="#CCFBF1" FontSize="13.5" Margin="0,4,0,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="Revisar inventario" a:Ayuda.Icono="&#xE7B8;" Command="{Binding IrAInventarioCommand}" Margin="0,0,10,0"
+                                Background="#26FFFFFF" BorderBrush="#40FFFFFF" Foreground="White"/>
+                        <Button Content="Nueva venta  (F2)" Style="{StaticResource BotonAcento}" a:Ayuda.Icono="&#xE7BF;" Command="{Binding IrAVenderCommand}" Padding="18,11"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Aviso de facturación (solo administrador) -->
+            <Border CornerRadius="14" Padding="16,12" Margin="0,0,0,10" BorderThickness="1" a:Animar.Entrada="True" a:Animar.Retraso="120"
+                    Visibility="{Binding AvisoFacturacion, Converter={StaticResource VisibleSi}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource InfoClaro}"/>
+                        <Setter Property="BorderBrush" Value="#BFDBFE"/>
+                        <Setter Property="TextElement.Foreground" Value="#1E3A8A"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EnModoPrueba}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AdvertenciaClaro}"/>
+                                <Setter Property="BorderBrush" Value="#FCD34D"/>
+                                <Setter Property="TextElement.Foreground" Value="#78350F"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Configurar facturación" a:Ayuda.Icono="&#xE713;" VerticalAlignment="Center"
+                            Command="{Binding IrAConfiguracionCommand}" Padding="12,7"/>
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icono}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                    <TextBlock Text="{Binding AvisoFacturacion}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"
+                               Foreground="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=Border}}"/>
+                </DockPanel>
+            </Border>
 
             <!-- KPIs -->
             <UniformGrid Columns="4" Margin="-8,0,-8,0">
-                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                <Border Style="{StaticResource Tarjeta}" Margin="8" a:Animar.Entrada="True" a:Animar.Retraso="80" a:Animar.Elevar="True">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="Ventas de hoy" Style="{StaticResource Secundario}"/>
@@ -26,11 +61,11 @@
                                 <TextBlock Text="&#xE7BF;" Style="{StaticResource Icono}" Foreground="{StaticResource Primario}" HorizontalAlignment="Center"/>
                             </Border>
                         </Grid>
-                        <TextBlock Text="{Binding Resumen.VentasHoy, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock a:Animar.Formato="S/ {0:N2}" a:Animar.Contar="{Binding Resumen.VentasHoy}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
                         <TextBlock Text="{Binding Resumen.CantidadVentasHoy, StringFormat={}{0} ventas realizadas}" Style="{StaticResource Secundario}" FontSize="12"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                <Border Style="{StaticResource Tarjeta}" Margin="8" a:Animar.Entrada="True" a:Animar.Retraso="150" a:Animar.Elevar="True">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="Ventas del mes" Style="{StaticResource Secundario}"/>
@@ -38,13 +73,13 @@
                                 <TextBlock Text="&#xE9D9;" Style="{StaticResource Icono}" Foreground="{StaticResource Info}" HorizontalAlignment="Center"/>
                             </Border>
                         </Grid>
-                        <TextBlock Text="{Binding Resumen.VentasMes, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock a:Animar.Formato="S/ {0:N2}" a:Animar.Contar="{Binding Resumen.VentasMes}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
                         <TextBlock Style="{StaticResource Secundario}" FontSize="12"
                                    Text="{Binding Resumen.UtilidadHoy, StringFormat=Ganancia de hoy (aprox.): S/ {0:N2}}"
                                    Visibility="{Binding EsAdmin, Converter={StaticResource VisibleSi}}"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                <Border Style="{StaticResource Tarjeta}" Margin="8" a:Animar.Entrada="True" a:Animar.Retraso="220" a:Animar.Elevar="True">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="Por cobrar (fiado)" Style="{StaticResource Secundario}"/>
@@ -52,11 +87,11 @@
                                 <TextBlock Text="&#xE716;" Style="{StaticResource Icono}" Foreground="{StaticResource Advertencia}" HorizontalAlignment="Center"/>
                             </Border>
                         </Grid>
-                        <TextBlock Text="{Binding Resumen.DeudaPorCobrar, StringFormat=S/ {0:N2}}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
+                        <TextBlock a:Animar.Formato="S/ {0:N2}" a:Animar.Contar="{Binding Resumen.DeudaPorCobrar}" Style="{StaticResource KpiValor}" Margin="0,4,0,0"/>
                         <TextBlock Text="Créditos de clientes" Style="{StaticResource Secundario}" FontSize="12"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Tarjeta}" Margin="8">
+                <Border Style="{StaticResource Tarjeta}" Margin="8" a:Animar.Entrada="True" a:Animar.Retraso="290" a:Animar.Elevar="True">
                     <StackPanel>
                         <Grid>
                             <TextBlock Text="Alertas" Style="{StaticResource Secundario}"/>
@@ -94,7 +129,8 @@
                                             <TextBlock DockPanel.Dock="Top" Text="{Binding Total, StringFormat={}{0:N0}}" HorizontalAlignment="Center"
                                                        FontSize="11" Foreground="{StaticResource TextoSecundario}" Margin="0,0,0,4"/>
                                             <Grid>
-                                                <Border VerticalAlignment="Bottom" CornerRadius="6,6,2,2" Background="{StaticResource Primario}" MaxWidth="46">
+                                                <Border VerticalAlignment="Bottom" CornerRadius="6,6,2,2" Background="{StaticResource NavActivo}" MaxWidth="46"
+                                                        a:Animar.Crecer="True" a:Animar.Retraso="150" ToolTip="{Binding Total, StringFormat=S/ {0:N2}}">
                                                     <Border.Height>
                                                         <MultiBinding Converter="{StaticResource AnchoBarra}" ConverterParameter="140">
                                                             <Binding Path="Total"/>
