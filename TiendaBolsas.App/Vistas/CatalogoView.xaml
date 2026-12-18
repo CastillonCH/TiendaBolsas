@@ -63,13 +63,13 @@
                                     </Style>
                                 </Border.Style>
                                 <StackPanel>
-                                    <Border Height="170" CornerRadius="15,15,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
+                                    <Border Height="210" CornerRadius="15,15,0,0" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
                                         <Grid>
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                                 <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" FontSize="44" FontWeight="Bold" HorizontalAlignment="Center"/>
                                                 <TextBlock Text="Sin foto" Foreground="White" Opacity="0.75" FontSize="11" HorizontalAlignment="Center"/>
                                             </StackPanel>
-                                            <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=400}" Stretch="UniformToFill"/>
+                                            <Border Background="White" Visibility="{Binding Imagen, Converter={StaticResource VisibleSi}}"><Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=400}" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
                                             <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" CornerRadius="8" Padding="8,3" Background="#E6FFFFFF">
                                                 <TextBlock Text="{Binding Categoria.Nombre}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Texto}"/>
                                             </Border>
@@ -113,7 +113,7 @@
                                         </Border>
                                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0" HorizontalAlignment="Right"
                                                     Visibility="{Binding DataContext.EsAdmin, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleSi}}">
-                                            <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xE7E8;" Margin="0,0,6,0" ToolTip="Activar / desactivar"
+                                            <Button Style="{StaticResource BotonIcono}" a:Ayuda.Icono="&#xED1A;" Margin="0,0,6,0" ToolTip="Ocultar o volver a mostrar en ventas y catálogo"
                                                     Command="{Binding DataContext.CambiarEstadoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                             <Button Content="Editar" a:Ayuda.Icono="&#xE70F;" Padding="12,7"
                                                     Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
@@ -136,7 +136,7 @@
                                     <Border Width="40" Height="40" CornerRadius="8" Background="{Binding Categoria.Color, Converter={StaticResource HexABrush}}" ClipToBounds="True">
                                         <Grid>
                                             <TextBlock Text="{Binding Nombre, Converter={StaticResource Iniciales}}" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            <Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=100}" Stretch="UniformToFill"/>
+                                            <Border Background="White" Visibility="{Binding Imagen, Converter={StaticResource VisibleSi}}"><Image Source="{Binding Imagen, Converter={StaticResource ImagenProducto}, ConverterParameter=100}" Stretch="Uniform" Margin="1" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

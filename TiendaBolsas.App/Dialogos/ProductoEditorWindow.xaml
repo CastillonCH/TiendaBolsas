@@ -16,21 +16,23 @@
 
         <!-- Foto -->
         <StackPanel>
-            <Border Height="230" CornerRadius="14" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" ClipToBounds="True">
+            <Border Height="250" CornerRadius="14" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" ClipToBounds="True">
                 <Grid>
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Visibility="{Binding VistaPrevia, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
                         <TextBlock Text="&#xEB9F;" Style="{StaticResource Icono}" FontSize="44" Foreground="{StaticResource TextoTenue}" HorizontalAlignment="Center"/>
                         <TextBlock Text="Sin foto" Style="{StaticResource Secundario}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
                     </StackPanel>
-                    <Image Source="{Binding VistaPrevia, Converter={StaticResource RutaImagen}}" Stretch="UniformToFill"/>
+                    <Border Background="White" Visibility="{Binding VistaPrevia, Converter={StaticResource VisibleSi}}">
+                        <Image Source="{Binding VistaPrevia, Converter={StaticResource RutaImagen}}" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
                 </Grid>
             </Border>
             <StackPanel Orientation="Horizontal" Margin="0,10,0,0" HorizontalAlignment="Center">
                 <Button Content="Elegir foto" a:Ayuda.Icono="&#xEB9F;" Command="{Binding ElegirImagenCommand}" Margin="0,0,8,0"/>
                 <Button Style="{StaticResource BotonPeligro}" a:Ayuda.Icono="&#xE74D;" Command="{Binding BorrarImagenCommand}" ToolTip="Quitar foto" Padding="10,9"/>
             </StackPanel>
-            <TextBlock Text="Usa fotos cuadradas y bien iluminadas (JPG o PNG). Se copian a la carpeta de la aplicación."
+            <TextBlock Text="JPG o PNG. La foto se centra y se ajusta sola a un formato cuadrado con fondo blanco."
                        Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,10,0,0" TextAlignment="Center"/>
 
             <Border Style="{StaticResource TarjetaPlana}" Margin="0,16,0,0">
@@ -38,7 +40,7 @@
                     <TextBlock Text="Inventario" Style="{StaticResource H3}" Margin="0,0,0,10"/>
                     <StackPanel Visibility="{Binding EsNuevo, Converter={StaticResource VisibleSi}}">
                         <TextBlock Text="Stock inicial (unidades)" Style="{StaticResource Etiqueta}"/>
-                        <TextBox Text="{Binding StockInicial}" Margin="0,0,0,10"/>
+                        <TextBox a:Ayuda.Numerico="True" Text="{Binding StockInicial}" Margin="0,0,0,10"/>
                     </StackPanel>
                     <StackPanel Visibility="{Binding EsNuevo, Converter={StaticResource VisibleSi}, ConverterParameter=inv}">
                         <TextBlock Text="Stock actual (unidades)" Style="{StaticResource Etiqueta}"/>
@@ -46,9 +48,9 @@
                         <TextBlock Text="Para cambiarlo usa Compras o Ajuste de inventario." Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,0,0,10"/>
                     </StackPanel>
                     <TextBlock Text="Stock mínimo (alerta)" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding StockMinimo}" Margin="0,0,0,10"/>
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding StockMinimo}" Margin="0,0,0,10"/>
                     <TextBlock Text="Costo por unidad (S/)" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding CostoUnitario}"/>
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding CostoUnitario}"/>
                 </StackPanel>
             </Border>
         </StackPanel>
@@ -142,10 +144,10 @@
                                         <ColumnDefinition Width="38"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBox Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6"/>
-                                    <TextBox Grid.Column="1" Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
-                                    <TextBox Grid.Column="2" Text="{Binding PrecioMenor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right" FontWeight="SemiBold"/>
-                                    <TextBox Grid.Column="3" Text="{Binding CantidadMayor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
-                                    <TextBox Grid.Column="4" Text="{Binding PrecioMayor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
+                                    <TextBox a:Ayuda.Numerico="True" Grid.Column="1" Text="{Binding Factor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
+                                    <TextBox a:Ayuda.Numerico="True" Grid.Column="2" Text="{Binding PrecioMenor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right" FontWeight="SemiBold"/>
+                                    <TextBox a:Ayuda.Numerico="True" Grid.Column="3" Text="{Binding CantidadMayor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
+                                    <TextBox a:Ayuda.Numerico="True" Grid.Column="4" Text="{Binding PrecioMayor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" HorizontalContentAlignment="Right"/>
                                     <TextBox Grid.Column="5" Text="{Binding CodigoBarras, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0" Padding="8,6" a:Ayuda.Placeholder="Opcional"/>
                                     <Button Grid.Column="6" Style="{StaticResource BotonIcono}" Width="32" Height="32" Padding="4" a:Ayuda.Icono="&#xE74D;"
                                             Foreground="{StaticResource Peligro}" ToolTip="Quitar esta presentación"
