@@ -35,6 +35,11 @@ public interface IDialogos
     (decimal Monto, string Concepto)? PedirMovimientoCaja(bool ingreso);
     (string Actual, string Nueva)? PedirCambioPassword();
     string? PedirNuevaPassword(string motivo);
+    string? PedirPasswordActual(string motivo);
+    void MostrarClaveRecuperacion(string clave, string login);
+    void MostrarPasswordTemporal(string nombre, string login, string temporal);
+    /// <summary>"¿Olvidaste tu contraseña?": pide la clave de recuperación y la nueva contraseña.</summary>
+    Task<bool> RecuperarPasswordAsync(string loginInicial);
 }
 
 public class ServicioDialogos(IServiceProvider sp) : IDialogos
@@ -280,6 +285,53 @@ public class ServicioDialogos(IServiceProvider sp) : IDialogos
         var f = new FormularioWindow("Cambiar contraseña", motivo, campos,
             v => Task.FromResult(VistasModelo.LoginViewModel.ValidarPassword((string)v["nueva"]!, (string)v["repetir"]!)), "Guardar y entrar", 380);
         return f.ShowDialog() == true ? (string)f.Valores["nueva"]! : null;
+    }
+
+    public string? PedirPasswordActual(string motivo)
+    {
+        var f = new FormularioWindow("Confirma tu identidad", motivo,
+            [new Campo("actual", "Contraseña actual", TipoCampo.Password) { Obligatorio = true }], null, "Continuar", 380);
+        return f.ShowDialog() == true ? (string)f.Valores["actual"]! : null;
+    }
+
+    public void MostrarClaveRecuperacion(string clave, string login) =>
+        new SecretoWindow("Tu clave de recuperación",
+            "Si olvidas tu contraseña, esta clave te permite crear una nueva desde \"¿Olvidaste tu contraseña?\". " +
+            "Guárdala fuera de la computadora (papel o celular). Sin ella y sin otro administrador no se puede recuperar la cuenta.",
+            clave, $"Usuario: {login}", exigirConfirmacion: true).ShowDialog();
+
+    public void MostrarPasswordTemporal(string nombre, string login, string temporal) =>
+        new SecretoWindow("Contraseña temporal",
+            $"Entrégale esta contraseña a {nombre}. Al ingresar con el usuario \"{login}\" el sistema le pedirá cambiarla por una propia.",
+            temporal, $"Usuario: {login}", exigirConfirmacion: false).ShowDialog();
+
+    public async Task<bool> RecuperarPasswordAsync(string loginInicial)
+    {
+        var auth = sp.GetRequiredService<IAuthService>();
+        string? nuevaClave = null;
+        string login = "";
+        var campos = new[]
+        {
+            new Campo("login", "Usuario administrador") { Valor = loginInicial, Obligatorio = true },
+            new Campo("clave", "Clave de recuperación") { Obligatorio = true, Placeholder = "XXXX-XXXX-XXXX-XXXX" },
+            new Campo("nueva", "Nueva contraseña", TipoCampo.Password) { Obligatorio = true, Medio = true, Ayuda = "Mínimo 8 caracteres, con letras y números." },
+            new Campo("repetir", "Repite la contraseña", TipoCampo.Password) { Obligatorio = true, Medio = true }
+        };
+        var f = new FormularioWindow("Recuperar contraseña",
+            "Usa la clave de recuperación que guardaste al crear tu cuenta. Si eres vendedor, pide al administrador una contraseña temporal.",
+            campos, async v =>
+            {
+                if ((string?)v["nueva"] != (string?)v["repetir"]) return "Las contraseñas no coinciden.";
+                login = ((string)v["login"]!).Trim();
+                var r = await auth.RecuperarConClaveAsync(login, (string)v["clave"]!, (string)v["nueva"]!);
+                if (!r.Exito) return r.Mensaje;
+                nuevaClave = r.Valor;
+                return null;
+            }, "Cambiar contraseña", 440);
+        if (f.ShowDialog() != true || nuevaClave is null) return false;
+        Info("Contraseña cambiada", "Listo. Ahora ingresa con tu nueva contraseña.\n\nTu clave de recuperación anterior ya no sirve: a continuación verás la nueva.");
+        MostrarClaveRecuperacion(nuevaClave, login);
+        return true;
     }
 
     private static string? NullSiVacio(object? v) => v is string s && !string.IsNullOrWhiteSpace(s) ? s.Trim() : null;

@@ -9,6 +9,8 @@
                 <TextBlock Text="El administrador ve todo. El vendedor solo vende, consulta catálogo, inventario, clientes y su caja." Style="{StaticResource Secundario}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="Restablecer contraseña" a:Ayuda.Icono="&#xE8D7;" Command="{Binding RestablecerCommand}" Margin="0,0,8,0"
+                        ToolTip="Asigna una contraseña temporal que el usuario cambiará al ingresar"/>
                 <Button Content="Editar" a:Ayuda.Icono="&#xE70F;" Command="{Binding EditarCommand}" Margin="0,0,8,0"/>
                 <Button Content="Nuevo usuario" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8FA;" Command="{Binding NuevoCommand}"/>
             </StackPanel>
@@ -21,6 +23,16 @@
                     <DataGridTextColumn Header="Rol" Binding="{Binding Rol, Converter={StaticResource EnumTexto}}" Width="140"/>
                     <DataGridCheckBoxColumn Header="Activo" Binding="{Binding Activo}" Width="80"/>
                     <DataGridTextColumn Header="Creado" Binding="{Binding FechaCreacion, StringFormat=dd/MM/yyyy}" Width="110"/>
+                    <DataGridTemplateColumn Header="Estado" Width="170">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Insignia}" Background="{StaticResource AdvertenciaClaro}"
+                                        Visibility="{Binding DebeCambiarPassword, Converter={StaticResource VisibleSi}}">
+                                    <TextBlock Text="Contraseña temporal" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Advertencia}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

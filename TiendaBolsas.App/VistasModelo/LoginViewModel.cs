@@ -15,12 +15,7 @@ public partial class LoginViewModel(
     ICajaService cajas,
     IConfiguracionService config) : VistaModeloBase
 {
-    private const int MaxIntentos = 5;
-    private const int SegundosBloqueo = 30;
     private static readonly string[] PasswordsDeFabrica = ["admin123", "venta123"];
-    private int _fallidos;
-    private DateTime _bloqueadoHasta;
-    private DispatcherTimer? _cuentaRegresiva;
 
     [ObservableProperty] private string _usuario = "";
     [ObservableProperty] private string _mensaje = "";
@@ -46,7 +41,6 @@ public partial class LoginViewModel(
     public async Task IngresarAsync(string password)
     {
         Mensaje = "";
-        if (Bloqueado) return;
         if (string.IsNullOrWhiteSpace(Usuario) || string.IsNullOrEmpty(password))
         {
             Mensaje = "Ingresa tu usuario y contraseña.";
@@ -54,27 +48,29 @@ public partial class LoginViewModel(
         }
         await Ejecutar(async () =>
         {
+            // El bloqueo tras 5 intentos lo controla el servicio y se guarda en la base de datos.
             var r = await auth.IniciarSesionAsync(Usuario, password);
-            if (!r.Exito)
-            {
-                _fallidos++;
-                if (_fallidos >= MaxIntentos) Bloquear();
-                else Mensaje = $"{r.Mensaje} Te quedan {MaxIntentos - _fallidos} intento(s).";
-                return;
-            }
-            _fallidos = 0;
+            if (!r.Exito) { Mensaje = r.Mensaje; return; }
 
-            // Contraseña de fábrica: obligatorio cambiarla antes de entrar (excepto en modo demostración).
-            if (!App.ModoDemo && PasswordsDeFabrica.Contains(password))
+            // Contraseña temporal asignada por el administrador (o de fábrica): se cambia antes de entrar.
+            var debeCambiar = r.Valor!.DebeCambiarPassword || (!App.ModoDemo && PasswordsDeFabrica.Contains(password));
+            if (debeCambiar)
             {
-                var nueva = Dialogos.PedirNuevaPassword("Por seguridad, cambia la contraseña de fábrica antes de continuar.");
+                var nueva = Dialogos.PedirNuevaPassword("Estás usando una contraseña temporal. Crea una propia para continuar.");
                 if (nueva is null) { Mensaje = "Debes cambiar la contraseña para poder ingresar."; return; }
-                var cambio = await auth.CambiarPasswordAsync(r.Valor!.Id, password, nueva);
+                var cambio = await auth.CambiarPasswordAsync(r.Valor.Id, password, nueva);
                 if (!cambio.Exito) { Mensaje = cambio.Mensaje; return; }
             }
 
-            await EntrarAsync(r.Valor!);
+            await EntrarAsync(r.Valor);
         });
+    }
+
+    /// <summary>"¿Olvidaste tu contraseña?": recuperación con la clave del administrador.</summary>
+    public async Task RecuperarAsync()
+    {
+        Mensaje = "";
+        if (await Dialogos.RecuperarPasswordAsync(Usuario)) Mensaje = "";
     }
 
     /// <summary>Primer uso del sistema: el dueño crea su propia cuenta (no hay usuarios ni contraseñas por defecto).</summary>
@@ -94,7 +90,11 @@ public partial class LoginViewModel(
             var r = await usuarios.GuardarAsync(new Usuario { Nombre = NombreAdmin.Trim(), Login = UsuarioAdmin, Rol = RolUsuario.Administrador }, password);
             if (!r.Exito) { Mensaje = r.Mensaje; return; }
             var login = await auth.IniciarSesionAsync(UsuarioAdmin, password);
-            if (login.Exito) await EntrarAsync(login.Valor!);
+            if (!login.Exito) { Mensaje = login.Mensaje; return; }
+            // Clave de recuperación: única forma de recuperar la cuenta si se olvida la contraseña.
+            var clave = await auth.GenerarClaveRecuperacionAsync(login.Valor!.Id);
+            if (clave.Exito) Dialogos.MostrarClaveRecuperacion(clave.Valor!, login.Valor.Login);
+            await EntrarAsync(login.Valor);
         });
     }
 
@@ -110,27 +110,5 @@ public partial class LoginViewModel(
         sesion.Iniciar(u);
         sesion.CajaActual = await cajas.CajaAbiertaAsync(u.Id);
         IngresoCorrecto?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void Bloquear()
-    {
-        _bloqueadoHasta = DateTime.Now.AddSeconds(SegundosBloqueo);
-        Bloqueado = true;
-        _cuentaRegresiva = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _cuentaRegresiva.Tick += (_, _) =>
-        {
-            var faltan = (int)Math.Ceiling((_bloqueadoHasta - DateTime.Now).TotalSeconds);
-            if (faltan <= 0)
-            {
-                _cuentaRegresiva!.Stop();
-                Bloqueado = false;
-                _fallidos = 0;
-                Mensaje = "";
-                return;
-            }
-            Mensaje = $"Demasiados intentos fallidos. Espera {faltan} s para volver a intentar.";
-        };
-        Mensaje = $"Demasiados intentos fallidos. Espera {SegundosBloqueo} s para volver a intentar.";
-        _cuentaRegresiva.Start();
     }
 }

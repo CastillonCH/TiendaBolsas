@@ -127,14 +127,44 @@
                     <Border Style="{StaticResource Tarjeta}">
                         <StackPanel>
                             <TextBlock Text="Facturación electrónica (SUNAT)" Style="{StaticResource H3}"/>
-                            <TextBlock Style="{StaticResource Secundario}" FontSize="12" Margin="0,2,0,14"
+                            <TextBlock Style="{StaticResource Secundario}" FontSize="12" Margin="0,2,0,12" TextWrapping="Wrap"
                                        Text="Las boletas se guardan siempre y se envían en segundo plano. Si no hay internet, quedan pendientes y se reintentan."/>
-                            <TextBlock Text="Proveedor de envío" Style="{StaticResource Etiqueta}"/>
+
+                            <!-- Estado actual -->
+                            <Border CornerRadius="12" Padding="14,12" BorderThickness="1" Margin="0,0,0,12">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource SuperficieAlterna}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Borde}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ModoGuardado}" Value="Simulado">
+                                                <Setter Property="Background" Value="{StaticResource AdvertenciaClaro}"/>
+                                                <Setter Property="BorderBrush" Value="#FCD34D"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ModoGuardado}" Value="Nubefact">
+                                                <Setter Property="Background" Value="{StaticResource ExitoClaro}"/>
+                                                <Setter Property="BorderBrush" Value="#86EFAC"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding EstadoFacturacionTitulo}" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource Texto}"/>
+                                    <TextBlock Text="{Binding EstadoFacturacionDetalle}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,0" Foreground="{StaticResource Texto}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Modo" Style="{StaticResource Etiqueta}"/>
                             <ComboBox ItemsSource="{Binding Modos}" SelectedItem="{Binding Config.ModoFacturacion}" ItemTemplate="{StaticResource EnumItem}"/>
-                            <TextBlock Text="Ruta (URL) del API" Style="{StaticResource Etiqueta}" Margin="0,12,0,5"/>
+                            <TextBlock Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="La emisión real se activa con el botón de abajo, después de poner la RUTA y el TOKEN de tu proveedor."/>
+                            <TextBlock Text="Ruta (URL) del API de Nubefact" Style="{StaticResource Etiqueta}" Margin="0,12,0,5"/>
                             <TextBox Text="{Binding Config.ApiUrl}" a:Ayuda.Placeholder="https://api.nubefact.com/api/v1/..."/>
                             <TextBlock Text="Token" Style="{StaticResource Etiqueta}" Margin="0,12,0,5"/>
-                            <TextBox Text="{Binding Config.ApiToken}" a:Ayuda.Placeholder="Token entregado por el OSE/PSE"/>
+                            <TextBox Text="{Binding Config.ApiToken}" a:Ayuda.Placeholder="Token entregado por Nubefact (panel → API / Integración)"/>
+                            <Button Content="Activar emisión real" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE8FB;" HorizontalAlignment="Left"
+                                    Margin="0,12,0,0" Command="{Binding ActivarEmisionRealCommand}"
+                                    Visibility="{Binding EmisionRealActiva, Converter={StaticResource VisibleSi}, ConverterParameter=inv}"/>
                             <TextBlock Text="Series de comprobantes" Style="{StaticResource Etiqueta}" Margin="0,14,0,6"/>
                             <ItemsControl ItemsSource="{Binding Series}">
                                 <ItemsControl.ItemTemplate>
@@ -181,10 +211,13 @@
                     <Border Style="{StaticResource Tarjeta}" Margin="0,18,0,0">
                         <Grid>
                             <StackPanel>
-                                <TextBlock Text="Seguridad" Style="{StaticResource H3}"/>
-                                <TextBlock Text="Cambia la contraseña de tu usuario." Style="{StaticResource Secundario}" FontSize="12"/>
+                                <TextBlock Text="Seguridad de tu cuenta" Style="{StaticResource H3}"/>
+                                <TextBlock Text="{Binding EstadoClave}" Style="{StaticResource Secundario}" FontSize="12" TextWrapping="Wrap" Margin="0,2,190,0"/>
                             </StackPanel>
-                            <Button HorizontalAlignment="Right" VerticalAlignment="Center" Content="Cambiar contraseña" a:Ayuda.Icono="&#xE72E;" Command="{Binding CambiarPasswordCommand}"/>
+                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Cambiar contraseña" a:Ayuda.Icono="&#xE72E;" Command="{Binding CambiarPasswordCommand}" Margin="0,0,0,6"/>
+                                <Button Content="Nueva clave de recuperación" a:Ayuda.Icono="&#xE8D7;" Command="{Binding NuevaClaveRecuperacionCommand}"/>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </StackPanel>

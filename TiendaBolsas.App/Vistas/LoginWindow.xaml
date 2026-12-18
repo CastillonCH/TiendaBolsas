@@ -149,8 +149,8 @@
                             </MultiBinding>
                         </Button.IsEnabled>
                     </Button>
-                    <TextBlock Style="{StaticResource Secundario}" FontSize="11.5" Margin="0,18,0,0" TextAlignment="Center"
-                               Text="¿Olvidaste tu contraseña? Pídele al administrador que la restablezca."/>
+                    <Button Style="{StaticResource BotonFantasma}" Content="¿Olvidaste tu contraseña?" a:Ayuda.Icono="&#xE8D7;"
+                            HorizontalAlignment="Center" Margin="0,14,0,0" Click="Recuperar_Click"/>
                 </StackPanel>
 
                 <!-- Primer uso: crear la cuenta del administrador -->
