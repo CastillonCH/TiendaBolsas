@@ -20,6 +20,7 @@ public interface IDialogos
     string? PedirTexto(string titulo, string etiqueta, string inicial = "");
     string? GuardarArchivo(string filtro, string nombre);
     string? AbrirImagen();
+    string? AbrirArchivo(string filtro, string carpetaInicial);
     string? ElegirCarpeta();
     Task<Cliente?> SeleccionarClienteAsync();
     Task<Cliente?> EditarClienteAsync(Cliente cliente);
@@ -73,6 +74,12 @@ public class ServicioDialogos(IServiceProvider sp) : IDialogos
             Filter = "Imágenes (JPG, PNG)|*.jpg;*.jpeg;*.png;*.bmp;*.gif",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };
+        return d.ShowDialog() == true ? d.FileName : null;
+    }
+
+    public string? AbrirArchivo(string filtro, string carpetaInicial)
+    {
+        var d = new OpenFileDialog { Filter = filtro, InitialDirectory = carpetaInicial };
         return d.ShowDialog() == true ? d.FileName : null;
     }
 

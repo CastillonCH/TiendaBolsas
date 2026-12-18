@@ -16,15 +16,19 @@ namespace TiendaBolsas.App.Servicios;
 /// <summary>Construye el ticket de 80 mm (representación impresa) e imprime.</summary>
 public class TicketService(IConfiguracionService configuracion)
 {
-    private const double Ancho = 280; // ~74 mm imprimibles
+    private double _ancho = 280;
+    private double _escala = 1;
 
     public async Task<FlowDocument> ConstruirAsync(Venta v)
     {
         var c = await configuracion.ObtenerAsync();
+        // Área imprimible: ~72 mm en papel de 80 mm y ~48 mm en papel de 58 mm.
+        _ancho = c.AnchoTicketMm == 58 ? 185 : 280;
+        _escala = c.AnchoTicketMm == 58 ? 0.85 : 1;
         var doc = new FlowDocument
         {
-            PageWidth = Ancho + 16, ColumnWidth = Ancho + 16, PagePadding = new Thickness(8),
-            FontFamily = new FontFamily("Consolas"), FontSize = 11, Background = Brushes.White, Foreground = Brushes.Black, TextAlignment = TextAlignment.Left
+            PageWidth = _ancho + 16, ColumnWidth = _ancho + 16, PagePadding = new Thickness(8),
+            FontFamily = new FontFamily("Consolas"), FontSize = 11 * _escala, Background = Brushes.White, Foreground = Brushes.Black, TextAlignment = TextAlignment.Left
         };
 
         if (Logo.EsPersonalizado)
@@ -58,9 +62,9 @@ public class TicketService(IConfiguracionService configuracion)
         Linea(doc);
 
         var tabla = new Table { CellSpacing = 0 };
-        tabla.Columns.Add(new TableColumn { Width = new GridLength(40) });
-        tabla.Columns.Add(new TableColumn { Width = new GridLength(160) });
-        tabla.Columns.Add(new TableColumn { Width = new GridLength(80) });
+        tabla.Columns.Add(new TableColumn { Width = new GridLength(_ancho * 0.14) });
+        tabla.Columns.Add(new TableColumn { Width = new GridLength(_ancho * 0.57) });
+        tabla.Columns.Add(new TableColumn { Width = new GridLength(_ancho * 0.29) });
         var grupo = new TableRowGroup();
         grupo.Rows.Add(Fila(true, "CANT", "DESCRIPCIÓN", "IMPORTE"));
         foreach (var d in v.Detalles)
@@ -143,22 +147,22 @@ public class TicketService(IConfiguracionService configuracion)
         return bmp;
     }
 
-    private static void Parrafo(FlowDocument d, string texto, double tam = 11, bool negrita = false, TextAlignment alin = TextAlignment.Left) =>
-        d.Blocks.Add(new Paragraph(new Run(texto)) { FontSize = tam, FontWeight = negrita ? FontWeights.Bold : FontWeights.Normal, TextAlignment = alin, Margin = new Thickness(0, 1, 0, 1) });
+    private void Parrafo(FlowDocument d, string texto, double tam = 11, bool negrita = false, TextAlignment alin = TextAlignment.Left) =>
+        d.Blocks.Add(new Paragraph(new Run(texto)) { FontSize = tam * _escala, FontWeight = negrita ? FontWeights.Bold : FontWeights.Normal, TextAlignment = alin, Margin = new Thickness(0, 1, 0, 1) });
 
-    private static void Linea(FlowDocument d) =>
-        d.Blocks.Add(new Paragraph(new Run(new string('-', 40))) { Margin = new Thickness(0), FontSize = 10, TextAlignment = TextAlignment.Center });
+    private void Linea(FlowDocument d) =>
+        d.Blocks.Add(new Paragraph(new Run(new string('-', _ancho < 200 ? 30 : 40))) { Margin = new Thickness(0), FontSize = 10, TextAlignment = TextAlignment.Center });
 
-    private static void Total(FlowDocument d, string etiqueta, decimal monto, bool grande = false)
+    private void Total(FlowDocument d, string etiqueta, decimal monto, bool grande = false)
     {
         var tabla = new Table { CellSpacing = 0, Margin = new Thickness(0) };
-        tabla.Columns.Add(new TableColumn { Width = new GridLength(180) });
-        tabla.Columns.Add(new TableColumn { Width = new GridLength(100) });
+        tabla.Columns.Add(new TableColumn { Width = new GridLength(_ancho * 0.64) });
+        tabla.Columns.Add(new TableColumn { Width = new GridLength(_ancho * 0.36) });
         var g = new TableRowGroup();
         var f = new TableRow();
         var peso = grande ? FontWeights.Bold : FontWeights.Normal;
-        f.Cells.Add(new TableCell(new Paragraph(new Run(etiqueta)) { TextAlignment = TextAlignment.Right, FontWeight = peso, FontSize = grande ? 13 : 11 }));
-        f.Cells.Add(new TableCell(new Paragraph(new Run(monto.ToString("N2"))) { TextAlignment = TextAlignment.Right, FontWeight = peso, FontSize = grande ? 13 : 11 }));
+        f.Cells.Add(new TableCell(new Paragraph(new Run(etiqueta)) { TextAlignment = TextAlignment.Right, FontWeight = peso, FontSize = (grande ? 13 : 11) * _escala }));
+        f.Cells.Add(new TableCell(new Paragraph(new Run(monto.ToString("N2"))) { TextAlignment = TextAlignment.Right, FontWeight = peso, FontSize = (grande ? 13 : 11) * _escala }));
         g.Rows.Add(f);
         tabla.RowGroups.Add(g);
         d.Blocks.Add(tabla);

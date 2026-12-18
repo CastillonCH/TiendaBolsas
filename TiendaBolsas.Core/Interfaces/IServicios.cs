@@ -126,6 +126,8 @@ public interface IBackupService
 {
     Task<Resultado<string>> RealizarBackupAsync(string? carpetaDestino = null);
     Task RespaldoAutomaticoSiCorrespondeAsync();
+    /// <summary>Reemplaza la base de datos por un respaldo (antes guarda una copia de la actual).</summary>
+    Task<Resultado> RestaurarAsync(string rutaRespaldo);
 }
 
 /// <summary>Puerta hacia SUNAT (OSE / PSE). Cambiar de proveedor = cambiar de implementación.</summary>

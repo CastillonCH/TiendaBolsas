@@ -26,6 +26,8 @@ public partial class ConfiguracionViewModel(
     public RegimenTributario[] Regimenes { get; } = Enum.GetValues<RegimenTributario>();
     public ModoFacturacion[] Modos { get; } = Enum.GetValues<ModoFacturacion>();
     public string CarpetaDatos => rutas.CarpetaDatos;
+    public int[] AnchosTicket { get; } = [80, 58];
+    public string Version => App.Version;
 
     public override Task CargarAsync() => Ejecutar(async () =>
     {
@@ -99,6 +101,20 @@ public partial class ConfiguracionViewModel(
         var r = await backup.RealizarBackupAsync();
         if (r.Exito) notificador.Exito(r.Mensaje); else Dialogos.Error(r.Mensaje);
         await CargarAsync();
+    }
+
+    [RelayCommand]
+    private async Task RestaurarAsync()
+    {
+        var ruta = Dialogos.AbrirArchivo("Respaldo del sistema|*.db", rutas.CarpetaBackups);
+        if (ruta is null) return;
+        if (!Dialogos.Confirmar("Restaurar respaldo",
+                $"Se reemplazarán TODOS los datos actuales por los del respaldo \"{System.IO.Path.GetFileName(ruta)}\". Antes se guardará una copia de lo actual. ¿Continuar?",
+                "Sí, restaurar")) return;
+        var r = await backup.RestaurarAsync(ruta);
+        if (!r.Exito) { Dialogos.Error(r.Mensaje); return; }
+        Dialogos.Info("Respaldo restaurado", r.Mensaje);
+        App.Reiniciar();
     }
 
     [RelayCommand]

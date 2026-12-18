@@ -23,6 +23,8 @@ public partial class App : Application
     public static MainViewModel? Principal { get; private set; }
     /// <summary>Base de datos temporal con usuarios y ventas de ejemplo (--datos-demo).</summary>
     public static bool ModoDemo { get; private set; }
+    public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+    private static Mutex? _instancia;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -37,8 +39,16 @@ public partial class App : Application
             new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(cultura.IetfLanguageTag)));
 
         DispatcherUnhandledException += AlErrorNoControlado;
+        TaskScheduler.UnobservedTaskException += (_, a) => { Registrar(a.Exception); a.SetObserved(); };
+        AppDomain.CurrentDomain.UnhandledException += (_, a) => Registrar(a.ExceptionObject as Exception);
 
         ModoDemo = e.Args.Contains("--datos-demo");
+        if (!ModoDemo && !TomarInstanciaUnica(esperar: e.Args.Contains("--reinicio")))
+        {
+            MessageBox.Show("El sistema ya está abierto. Revisa la barra de tareas.", "Tienda de Bolsas", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown(0);
+            return;
+        }
         // --carpeta-datos <ruta> permite llevar el sistema en una USB o separar varias tiendas en la misma PC.
         var iCarpeta = Array.IndexOf(e.Args, "--carpeta-datos");
         var carpeta = iCarpeta >= 0 && e.Args.Length > iCarpeta + 1 ? e.Args[iCarpeta + 1]
@@ -48,7 +58,8 @@ public partial class App : Application
 
         try
         {
-            await DbInicializador.InicializarAsync(Servicios.GetRequiredService<IDbContextFactory<AppDbContext>>(), datosDemo: true, usuariosDemo: ModoDemo);
+            DbInicializador.ApartarBaseSinMigraciones(rutas.BaseDatos);
+            await DbInicializador.InicializarAsync(Servicios.GetRequiredService<IDbContextFactory<AppDbContext>>(), datosDemo: ModoDemo, usuariosDemo: ModoDemo);
             _ = Servicios.GetRequiredService<IBackupService>().RespaldoAutomaticoSiCorrespondeAsync();
         }
         catch (Exception ex)
@@ -58,6 +69,7 @@ public partial class App : Application
             return;
         }
 
+#if DEBUG
         var indiceCapturas = Array.IndexOf(e.Args, "--capturas");
         if (indiceCapturas >= 0 && e.Args.Length > indiceCapturas + 1)
         {
@@ -65,8 +77,6 @@ public partial class App : Application
             Shutdown(0);
             return;
         }
-
-#if DEBUG
         var indicePrueba = Array.IndexOf(e.Args, "--prueba-completa");
         if (indicePrueba >= 0 && e.Args.Contains("--datos-demo") && e.Args.Length > indicePrueba + 1)
         {
@@ -174,17 +184,42 @@ public partial class App : Application
         return ventana;
     }
 
-    private void AlErrorNoControlado(object sender, DispatcherUnhandledExceptionEventArgs e)
+    /// <summary>Evita abrir el sistema dos veces (dos ventanas escribiendo la misma base de datos).</summary>
+    private static bool TomarInstanciaUnica(bool esperar)
     {
+        _instancia = new Mutex(true, @"Local\TiendaBolsas.Instancia", out var creada);
+        if (creada) return true;
+        if (!esperar) return false;
+        try { return _instancia.WaitOne(TimeSpan.FromSeconds(10)); }
+        catch (AbandonedMutexException) { return true; }
+    }
+
+    /// <summary>Cierra y vuelve a abrir el programa (por ejemplo, después de restaurar un respaldo).</summary>
+    public static void Reiniciar()
+    {
+        var exe = Environment.ProcessPath;
+        _instancia?.ReleaseMutex();
+        if (exe is not null) System.Diagnostics.Process.Start(exe, "--reinicio");
+        Current.Shutdown();
+    }
+
+    private static void Registrar(Exception? ex)
+    {
+        if (ex is null) return;
         try
         {
             var rutas = Servicios?.GetService<IRutasApp>();
             if (rutas is not null)
-                File.AppendAllText(Path.Combine(rutas.CarpetaDatos, "errores.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {e.Exception}\n\n");
+                File.AppendAllText(Path.Combine(rutas.CarpetaDatos, "errores.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] v{Version} {ex}\n\n");
         }
-        catch { /* sin log */ }
-        MessageBox.Show($"Ocurrió un error inesperado:\n{e.Exception.GetBaseException().Message}", "Tienda de Bolsas",
-            MessageBoxButton.OK, MessageBoxImage.Warning);
+        catch { /* sin registro */ }
+    }
+
+    private void AlErrorNoControlado(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Registrar(e.Exception);
+        MessageBox.Show($"Ocurrió un error inesperado:\n{e.Exception.GetBaseException().Message}\n\nEl detalle quedó guardado en errores.log.",
+            "Tienda de Bolsas", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = true;
     }
 }

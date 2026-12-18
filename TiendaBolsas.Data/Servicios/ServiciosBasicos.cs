@@ -58,7 +58,7 @@ public class UsuarioService(IDbContextFactory<AppDbContext> factory) : IUsuarioS
         if (usuario.Id == 0)
         {
             if (PasswordHasher.ValidarPolitica(nuevaPassword) is { } errorPolitica) return Resultado.Falla(errorPolitica);
-            usuario.PasswordHash = PasswordHasher.Hash(nuevaPassword);
+            usuario.PasswordHash = PasswordHasher.Hash(nuevaPassword!);
             db.Usuarios.Add(usuario);
         }
         else
@@ -148,7 +148,7 @@ public class ConfiguracionService(IDbContextFactory<AppDbContext> factory) : ICo
 
     public async Task<Resultado> GuardarAsync(Configuracion c)
     {
-        if (!ValidadorDocumento.EsRucValido(c.Ruc) && c.Ruc != "10000000001")
+        if (!ValidadorDocumento.EsRucValido(c.Ruc) && c.Ruc != ValidadorDocumento.RucPendiente)
             return Resultado.Falla("El RUC de la empresa no es válido.");
         if (string.IsNullOrWhiteSpace(c.RazonSocial)) return Resultado.Falla("La razón social es obligatoria.");
         await using var db = await factory.CreateDbContextAsync();

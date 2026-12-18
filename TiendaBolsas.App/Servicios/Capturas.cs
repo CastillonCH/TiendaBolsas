@@ -1,3 +1,4 @@
+#if DEBUG
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -95,6 +96,15 @@ public static class Capturas
             Guardar(ticket, Path.Combine(carpeta, "23_ticket.png"));
             ticket.Close();
         }
+
+        // Pantalla pequeña (laptop 1366x768 con zoom 125 %)
+        main.Width = 1100; main.Height = 640;
+        await vm.IrAAsync(typeof(PuntoVentaViewModel));
+        await Esperar(900);
+        Guardar(main, Path.Combine(carpeta, "30_pantalla_pequena_pos.png"));
+        await vm.IrAAsync(typeof(CatalogoViewModel));
+        await Esperar(900);
+        Guardar(main, Path.Combine(carpeta, "31_pantalla_pequena_catalogo.png"));
 
         // Catálogo PDF
         await sp.GetRequiredService<ICatalogoPdfService>().GenerarAsync(Path.Combine(carpeta, "catalogo.pdf"));
@@ -194,3 +204,4 @@ public static class Capturas
         new string(titulo.ToLowerInvariant().Replace(' ', '_').Where(c => char.IsLetterOrDigit(c) || c == '_').ToArray())
             .Replace("á", "a").Replace("é", "e").Replace("í", "i").Replace("ó", "o").Replace("ú", "u");
 }
+#endif

@@ -82,7 +82,7 @@ public static class PruebaCompleta
             // La persona se olvida de poner precios y pulsa Guardar
             Ver(!await editor.GuardarAsync() && editor.Error.Contains("precio"), $"Sin precios no deja guardar: \"{editor.Error}\"");
 
-            editor.RutaImagenNueva = Path.Combine(Path.GetTempPath(), "foto_bolsa_prueba.png"); // = botón "Elegir foto"
+            editor.UsarImagen(Path.Combine(Path.GetTempPath(), "foto_bolsa_prueba.png")); // = botón "Elegir foto"
             var unidad = editor.Presentaciones[0];
             unidad.PrecioMenor = 1.50m; unidad.CantidadMayor = 12; unidad.PrecioMayor = 1.20m;
             var docena = editor.Presentaciones[1];
@@ -244,6 +244,7 @@ public class DialogosGuion(IServiceProvider sp) : IDialogos
     public string? PedirTexto(string titulo, string etiqueta, string inicial = "") => TextoSiguiente;
     public string? GuardarArchivo(string filtro, string nombre) => Path.Combine(Carpeta, nombre);
     public string? AbrirImagen() => null;
+    public string? AbrirArchivo(string filtro, string carpetaInicial) => null;
     public string? ElegirCarpeta() => null;
     public Task<Cliente?> SeleccionarClienteAsync() => Task.FromResult<Cliente?>(null);
     public async Task<Cliente?> EditarClienteAsync(Cliente c)
