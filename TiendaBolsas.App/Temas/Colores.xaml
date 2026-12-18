@@ -14,6 +14,25 @@
     <SolidColorBrush x:Key="AcentoClaro" Color="#FEF3C7"/>
     <SolidColorBrush x:Key="Sidebar" Color="{StaticResource CSidebar}"/>
     <SolidColorBrush x:Key="SidebarHover" Color="#1E293B"/>
+    <LinearGradientBrush x:Key="SidebarDegradado" StartPoint="0,0" EndPoint="0.4,1">
+        <GradientStop Color="#0F172A" Offset="0"/>
+        <GradientStop Color="#0F2A33" Offset="0.6"/>
+        <GradientStop Color="#0F3B3A" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="NavActivo" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#0F766E" Offset="0"/>
+        <GradientStop Color="#14B8A6" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Heroe" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0F766E" Offset="0"/>
+        <GradientStop Color="#115E59" Offset="0.55"/>
+        <GradientStop Color="#0F172A" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="LineaMarca" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#0F766E" Offset="0"/>
+        <GradientStop Color="#14B8A6" Offset="0.5"/>
+        <GradientStop Color="#F59E0B" Offset="1"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="SidebarTexto" Color="#CBD5E1"/>
     <SolidColorBrush x:Key="Fondo" Color="#F1F5F9"/>
     <SolidColorBrush x:Key="Superficie" Color="#FFFFFF"/>
