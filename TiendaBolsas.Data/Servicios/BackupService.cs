@@ -41,6 +41,35 @@ public class BackupService(IDbContextFactory<AppDbContext> factory, IRutasApp ru
         }
     }
 
+    public async Task<Resultado> RestaurarAsync(string rutaRespaldo)
+    {
+        if (!File.Exists(rutaRespaldo)) return Resultado.Falla("No se encontró el archivo de respaldo.");
+        try
+        {
+            await using (var cn = new SqliteConnection($"Data Source={rutaRespaldo};Mode=ReadOnly;Pooling=False"))
+            {
+                await cn.OpenAsync();
+                await using var cmd = cn.CreateCommand();
+                cmd.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('Configuraciones','Productos','Ventas')";
+                if (Convert.ToInt32(await cmd.ExecuteScalarAsync()) < 3)
+                    return Resultado.Falla("El archivo elegido no es un respaldo de este sistema.");
+            }
+
+            var seguridad = await RealizarBackupAsync();
+            if (!seguridad.Exito) return Resultado.Falla(seguridad.Mensaje);
+
+            SqliteConnection.ClearAllPools();
+            foreach (var extra in new[] { "-wal", "-shm" })
+                if (File.Exists(rutas.BaseDatos + extra)) File.Delete(rutas.BaseDatos + extra);
+            File.Copy(rutaRespaldo, rutas.BaseDatos, overwrite: true);
+            return Resultado.Ok("Respaldo restaurado. El sistema se reiniciará.");
+        }
+        catch (Exception ex)
+        {
+            return Resultado.Falla($"No se pudo restaurar: {ex.Message}");
+        }
+    }
+
     public async Task RespaldoAutomaticoSiCorrespondeAsync()
     {
         await using var db = await factory.CreateDbContextAsync();
