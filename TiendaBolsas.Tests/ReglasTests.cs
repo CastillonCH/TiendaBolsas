@@ -51,11 +51,11 @@ public class ReglasTests
     [Fact]
     public void Factura_exige_ruc_y_regimen()
     {
-        var config = new Configuracion { Regimen = RegimenTributario.Mype };
+        var config = new Configuracion { Regimen = RegimenTributario.Mype, ModoFacturacion = ModoFacturacion.Simulado };
         var conDni = new Cliente { Id = 5, TipoDocumento = TipoDocumentoIdentidad.Dni, NumeroDocumento = "12345678", Nombre = "X" };
         Assert.NotNull(ReglasComprobante.Validar(TipoComprobante.Factura, conDni, 10, config));
 
-        var rus = new Configuracion { Regimen = RegimenTributario.NuevoRus };
+        var rus = new Configuracion { Regimen = RegimenTributario.NuevoRus, ModoFacturacion = ModoFacturacion.Simulado };
         var conRuc = new Cliente { Id = 6, TipoDocumento = TipoDocumentoIdentidad.Ruc, NumeroDocumento = "20100070970", Nombre = "Y" };
         Assert.NotNull(ReglasComprobante.Validar(TipoComprobante.Factura, conRuc, 10, rus));
         Assert.Null(ReglasComprobante.Validar(TipoComprobante.Factura, conRuc, 10, config));
@@ -64,7 +64,7 @@ public class ReglasTests
     [Fact]
     public void Boleta_mayor_a_700_exige_documento()
     {
-        var config = new Configuracion();
+        var config = new Configuracion { ModoFacturacion = ModoFacturacion.Simulado };
         var varios = new Cliente { Id = Cliente.ClienteVariosId, Nombre = "Varios" };
         Assert.Null(ReglasComprobante.Validar(TipoComprobante.Boleta, varios, 700, config));
         Assert.NotNull(ReglasComprobante.Validar(TipoComprobante.Boleta, varios, 700.01m, config));

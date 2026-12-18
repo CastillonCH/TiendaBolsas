@@ -12,7 +12,8 @@ namespace TiendaBolsas.Sunat;
 /// </summary>
 public class FacturadorSimulado : IFacturadorElectronico
 {
-    public string Nombre => "Simulado (pruebas)";
+    public string Nombre => "Modo de prueba (sin SUNAT)";
+    public bool EsPrueba => true;
 
     public async Task<RespuestaEmision> EmitirAsync(DocumentoElectronico d, CancellationToken ct = default)
     {
@@ -23,13 +24,13 @@ public class FacturadorSimulado : IFacturadorElectronico
 
         var hash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes($"{d.Serie}-{d.Numero}-{d.Total}")))[..28];
         return new(EstadoComprobante.Aceptado,
-            $"[SIMULADO] La {(d.Tipo == TipoComprobante.Factura ? "Factura" : "Boleta")} {d.Serie}-{d.Numero} ha sido aceptada.",
+            $"[PRUEBA] {(d.Tipo == TipoComprobante.Factura ? "Factura" : "Boleta")} {d.Serie}-{d.Numero} generada en modo de prueba: no se envió a SUNAT.",
             hash);
     }
 
     public async Task<RespuestaEmision> AnularAsync(TipoComprobante tipo, string serie, int numero, string motivo, CancellationToken ct = default)
     {
         await Task.Delay(200, ct);
-        return new(EstadoComprobante.Anulado, $"[SIMULADO] Comunicación de baja de {serie}-{numero} aceptada.");
+        return new(EstadoComprobante.Anulado, $"[PRUEBA] Baja de {serie}-{numero} registrada (modo de prueba).");
     }
 }

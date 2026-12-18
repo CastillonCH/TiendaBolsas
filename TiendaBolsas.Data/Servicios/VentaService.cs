@@ -150,8 +150,8 @@ public class VentaService(IDbContextFactory<AppDbContext> factory, Sesion sesion
         if (venta is null) return Resultado.Falla("Venta no encontrada.");
         if (venta.Estado == EstadoVenta.Anulada) return Resultado.Falla("La venta ya está anulada.");
 
-        // Si SUNAT ya la aceptó, primero se comunica la baja.
-        if (venta.Comprobante is { Estado: EstadoComprobante.Aceptado })
+        // Si SUNAT ya la aceptó, primero se comunica la baja (los de prueba nunca llegaron a SUNAT).
+        if (venta.Comprobante is { Estado: EstadoComprobante.Aceptado, EsPrueba: false })
         {
             var facturador = await facturadores.CrearAsync();
             var resp = await facturador.AnularAsync(venta.TipoComprobante, venta.Serie, venta.Numero, motivo);

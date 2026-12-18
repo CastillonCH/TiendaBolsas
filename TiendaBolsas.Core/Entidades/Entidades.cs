@@ -202,6 +202,8 @@ public class ComprobanteElectronico : EntidadBase
     public string? CadenaQr { get; set; }
     public string? EnlacePdf { get; set; }
     public DateTime? FechaEnvio { get; set; }
+    /// <summary>Emitido en modo de prueba: no se envió a SUNAT y no tiene valor tributario.</summary>
+    public bool EsPrueba { get; set; }
 }
 
 public class Caja : EntidadBase
@@ -246,7 +248,7 @@ public class Configuracion : EntidadBase
     public string? Yape { get; set; }
     public RegimenTributario Regimen { get; set; } = RegimenTributario.Mype;
     public decimal PorcentajeIgv { get; set; } = 18m;
-    public ModoFacturacion ModoFacturacion { get; set; } = ModoFacturacion.Simulado;
+    public ModoFacturacion ModoFacturacion { get; set; } = ModoFacturacion.Desactivada;
     public string? ApiUrl { get; set; }
     public string? ApiToken { get; set; }
     public string? Impresora { get; set; }
@@ -258,5 +260,7 @@ public class Configuracion : EntidadBase
 
     /// <summary>En el Nuevo RUS no se discrimina IGV ni se emiten facturas.</summary>
     public bool AfectoIgv => Regimen != RegimenTributario.NuevoRus;
-    public bool PuedeEmitirFactura => Regimen != RegimenTributario.NuevoRus;
+    public bool PuedeEmitirFactura => Regimen != RegimenTributario.NuevoRus && EmiteElectronicos;
+    /// <summary>Boletas y facturas solo con facturación en prueba o con proveedor configurado.</summary>
+    public bool EmiteElectronicos => ModoFacturacion != ModoFacturacion.Desactivada;
 }

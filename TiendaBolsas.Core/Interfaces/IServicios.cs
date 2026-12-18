@@ -100,6 +100,13 @@ public interface IConfiguracionService
     Task<Resultado> GuardarAsync(Configuracion configuracion);
     Task<List<Serie>> SeriesAsync();
     Task<Resultado> GuardarSeriesAsync(IEnumerable<Serie> series);
+    /// <summary>Cantidad de boletas y facturas emitidas en modo de prueba.</summary>
+    Task<int> ComprobantesDePruebaAsync();
+    /// <summary>
+    /// Pasa a emisión real con el proveedor: aparta los comprobantes de prueba (su serie pasa a "P...")
+    /// y reinicia la numeración de boletas y facturas para empezar en 1 ante SUNAT.
+    /// </summary>
+    Task<Resultado> IniciarEmisionRealAsync();
 }
 
 public interface IReporteService
@@ -134,6 +141,8 @@ public interface IBackupService
 public interface IFacturadorElectronico
 {
     string Nombre { get; }
+    /// <summary>True si no envía nada a SUNAT (modo de prueba).</summary>
+    bool EsPrueba => false;
     Task<RespuestaEmision> EmitirAsync(DocumentoElectronico documento, CancellationToken ct = default);
     Task<RespuestaEmision> AnularAsync(TipoComprobante tipo, string serie, int numero, string motivo, CancellationToken ct = default);
 }

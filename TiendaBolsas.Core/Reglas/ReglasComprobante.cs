@@ -10,10 +10,13 @@ public static class ReglasComprobante
 
     public static string? Validar(TipoComprobante tipo, Cliente cliente, decimal total, Configuracion config)
     {
+        if (tipo != TipoComprobante.NotaVenta && !config.EmiteElectronicos)
+            return "La facturación electrónica no está activada. Por ahora solo puedes emitir notas de venta; " +
+                   "configura tu proveedor (OSE/PSE) en Configuración para emitir boletas y facturas.";
         switch (tipo)
         {
             case TipoComprobante.Factura:
-                if (!config.PuedeEmitirFactura)
+                if (config.Regimen == RegimenTributario.NuevoRus)
                     return "Tu régimen tributario (Nuevo RUS) no permite emitir facturas.";
                 if (cliente.TipoDocumento != TipoDocumentoIdentidad.Ruc || !ValidadorDocumento.EsRucValido(cliente.NumeroDocumento))
                     return "Para emitir factura el cliente debe tener un RUC válido.";

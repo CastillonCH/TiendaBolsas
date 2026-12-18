@@ -22,4 +22,9 @@ public enum EstadoCaja { Abierta = 1, Cerrada = 2 }
 
 public enum RegimenTributario { General = 1, Mype = 2, Especial = 3, NuevoRus = 4 }
 
-public enum ModoFacturacion { Simulado = 0, Nubefact = 1 }
+/// <summary>
+/// Desactivada: solo notas de venta (uso real sin proveedor contratado).
+/// Simulado: modo de prueba, los comprobantes no se envían a SUNAT y se imprimen como PRUEBA.
+/// Nubefact: emisión real a través del OSE/PSE.
+/// </summary>
+public enum ModoFacturacion { Simulado = 0, Nubefact = 1, Desactivada = 2 }

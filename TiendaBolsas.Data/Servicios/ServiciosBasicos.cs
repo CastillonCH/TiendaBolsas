@@ -152,6 +152,9 @@ public class ConfiguracionService(IDbContextFactory<AppDbContext> factory) : ICo
             return Resultado.Falla("El RUC de la empresa no es válido.");
         if (string.IsNullOrWhiteSpace(c.RazonSocial)) return Resultado.Falla("La razón social es obligatoria.");
         await using var db = await factory.CreateDbContextAsync();
+        var anterior = await db.Configuraciones.AsNoTracking().Select(x => x.ModoFacturacion).FirstAsync();
+        if (c.ModoFacturacion == ModoFacturacion.Nubefact && anterior != ModoFacturacion.Nubefact)
+            return Resultado.Falla("Para emitir comprobantes reales usa el botón \"Activar emisión real\" de la sección Facturación electrónica.");
         db.Configuraciones.Update(c);
         await db.SaveChangesAsync();
         return Resultado.Ok("Configuración guardada.");
@@ -184,5 +187,40 @@ public class ConfiguracionService(IDbContextFactory<AppDbContext> factory) : ICo
         }
         await db.SaveChangesAsync();
         return Resultado.Ok("Series guardadas.");
+    }
+
+    public async Task<int> ComprobantesDePruebaAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        return await db.Comprobantes.CountAsync(c => c.EsPrueba && c.Venta!.Serie.Length == 4);
+    }
+
+    public async Task<Resultado> IniciarEmisionRealAsync()
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var c = await db.Configuraciones.FirstAsync();
+        if (!ValidadorDocumento.EsRucValido(c.Ruc))
+            return Resultado.Falla("Primero registra el RUC real de la empresa.");
+        if (string.IsNullOrWhiteSpace(c.ApiUrl) || string.IsNullOrWhiteSpace(c.ApiToken))
+            return Resultado.Falla("Escribe la RUTA y el TOKEN que te entregó tu proveedor (Nubefact).");
+        if (!Uri.TryCreate(c.ApiUrl.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            return Resultado.Falla("La RUTA del proveedor debe ser una dirección https://");
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var pruebas = await db.Ventas.Include(v => v.Comprobante)
+            .Where(v => v.Comprobante != null && v.Comprobante.EsPrueba && v.Serie.Length == 4).ToListAsync();
+        foreach (var v in pruebas) v.Serie = "P" + v.Serie;   // B001 -> PB001: quedan como historial de prueba
+        await db.SaveChangesAsync();
+        foreach (var s in await db.Series.Where(s => s.TipoComprobante != TipoComprobante.NotaVenta).ToListAsync())
+        {
+            var usadoEnReal = await db.Ventas.AnyAsync(v => v.Serie == s.Codigo);
+            if (!usadoEnReal) s.UltimoNumero = 0;
+        }
+        c.ModoFacturacion = ModoFacturacion.Nubefact;
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        return Resultado.Ok(pruebas.Count == 0
+            ? "Emisión real activada. Tus boletas y facturas se enviarán a SUNAT."
+            : $"Emisión real activada. {pruebas.Count} comprobante(s) de prueba quedaron apartados y la numeración empieza en 1.");
     }
 }
