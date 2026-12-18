@@ -14,10 +14,11 @@ Aplicación de escritorio para una tienda de bolsas y descartables del mercado. 
 | Interfaz | WPF con MVVM (CommunityToolkit.Mvvm), tema propio |
 | Base de datos | SQLite + Entity Framework Core 10 |
 | Facturación electrónica | API JSON de un OSE/PSE (Nubefact), con modo simulado para pruebas |
-| Ticket 80 mm + QR | FlowDocument de WPF + QRCoder |
+| Ticket 80/58 mm + QR | FlowDocument de WPF + QRCoder |
 | Catálogo PDF | QuestPDF |
 | Reportes Excel | ClosedXML |
 | Pruebas | xUnit, con SQLite en memoria |
+| Instalador | Inno Setup 6 (ejecutable único, sin requerir .NET instalado) |
 
 ## Estructura de la solución
 
@@ -54,18 +55,38 @@ TiendaBolsas.slnx
 - **Logo de la empresa:** se sube en *Configuración* y aparece en el inicio de sesión, el menú, el ticket y el catálogo PDF.
 - **Respaldo automático diario** de la base de datos, conservando los 15 más recientes.
 
-## Cómo ejecutar
+## Instalación en la PC del cliente
+
+1. Copia `TiendaBolsas-Instalador-1.2.0.exe` a la PC (USB, WhatsApp o Drive).
+2. Ábrelo. Como el instalador no tiene firma digital, Windows puede mostrar *"Windows protegió su PC"*: pulsa **Más información → Ejecutar de todas formas**.
+3. Sigue el asistente. No pide permisos de administrador ni necesita internet ni .NET instalado. Se crea el acceso **Tienda de Bolsas** en el menú Inicio (y en el escritorio si se marca).
+4. **Primer uso:** crea la cuenta del administrador. El sistema abre *Configuración* para completar RUC, razón social, dirección, logo, impresora y ancho del ticket (80 o 58 mm).
+5. Registra tus productos en **Catálogo** y abre la caja para empezar a vender.
+
+Los datos quedan en `%LOCALAPPDATA%\TiendaBolsas\` (`tienda.db`, `imagenes\`, `backups\`, `errores.log`). Al desinstalar, los datos **no se borran**; al reinstalar o actualizar se conservan.
+
+**Respaldo y restauración:** *Configuración → Respaldar ahora* guarda una copia; *Restaurar respaldo* reemplaza la base actual (antes guarda una copia de seguridad) y reinicia el sistema. Conviene copiar la carpeta `backups` a un USB o a la nube cada semana.
+
+## Generar el instalador
+
+Requisitos: SDK de .NET 10 e [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`).
+
+```
+powershell -ExecutionPolicy Bypass -File instalador\generar-instalador.ps1
+```
+El script ejecuta las pruebas, publica un único `TiendaBolsas.exe` autocontenido (win-x64) en `publicar\` y compila el instalador en `instalador\Salida\`. Para una nueva versión cambia `Version` en `Directory.Build.props` y `#define Version` en `instalador\TiendaBolsas.iss`.
+
+## Cómo ejecutar (desarrollo)
 
 1. Abre `TiendaBolsas.slnx` en **Visual Studio 2022 (17.13 o superior)** o en Visual Studio 2026, con la carga de trabajo *Desarrollo de escritorio de .NET*.
 2. Define **TiendaBolsas.App** como proyecto de inicio y presiona **F5**.
 3. **Primer uso:** el sistema no trae usuarios ni contraseñas por defecto. Te pide crear la cuenta del administrador (contraseña de mínimo 8 caracteres, con letras y números). Después creas a los vendedores en *Usuarios*.
 
-La primera vez se crea la base de datos con categorías y productos de ejemplo en:
-`%LOCALAPPDATA%\TiendaBolsas\` (allí están `tienda.db`, `imagenes\`, `backups\` y `errores.log`).
+La primera vez se crea la base de datos solo con las categorías básicas (sin productos de ejemplo). El esquema se actualiza con migraciones de EF Core al abrir una versión nueva.
 
 Para ejecutar las pruebas: `dotnet test` en la carpeta de la solución.
 
-### Modo demostración y capturas
+### Modo demostración y capturas (solo Debug)
 
 ```
 TiendaBolsas.exe --datos-demo --capturas C:\ruta\capturas
@@ -85,7 +106,7 @@ Usa el sistema como lo haría el dueño, con los mismos botones y pantallas: abr
 
 1. Ve a **Catálogo** y pulsa **Nuevo producto**. El código se sugiere solo (P0013, P0014…).
 2. Escribe el nombre y elige la categoría. La medida, el color y el material son opcionales.
-3. Pulsa **Elegir foto** y busca una imagen JPG o PNG en tu PC. La vista previa aparece al instante.
+3. Pulsa **Elegir foto** y busca una imagen JPG o PNG en tu PC. El sistema la endereza, la centra en un cuadrado con fondo blanco y la reduce a 800×800, así todos los productos se ven del mismo tamaño en el catálogo, el punto de venta y el PDF.
 4. En **Presentaciones y precios** pon cómo lo vendes. Por ejemplo, *Unidad* trae 1 bolsa a S/ 1.50 y desde 12 se cobra S/ 1.20. *Docena* trae 12 a S/ 15.00. Con **Agregar** sumas filas y con el tacho las quitas.
 5. Pon el **stock inicial** en bolsas sueltas, el stock mínimo para la alerta y el costo por unidad. **Sugerir precios** calcula los precios a partir del costo.
 6. Pulsa **Guardar producto**. Si falta algo, el sistema lo dice en rojo abajo.
@@ -118,6 +139,6 @@ Reglas implementadas: una boleta mayor a S/ 700 exige identificar al cliente, un
 ## Mejoras futuras
 
 - Consulta automática de DNI/RUC por API (RENIEC/SUNAT).
-- Migraciones de EF Core en lugar de `EnsureCreated` cuando el esquema cambie en producción.
+- Firma digital del instalador para evitar el aviso de SmartScreen.
 - Envío del comprobante por WhatsApp o correo al cliente.
 - Sincronización con la nube para varias cajas.
