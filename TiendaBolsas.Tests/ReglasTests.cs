@@ -76,3 +76,13 @@ public class ReglasTests
     [InlineData(35.2, "SON: TREINTA Y CINCO CON 20/100 SOLES")]
     public void Monto_en_letras(decimal monto, string esperado) => Assert.Equal(esperado, ReglasComprobante.NumeroALetras(monto));
 }
+
+public class TextoTests
+{
+    [Theory]
+    [InlineData("hermetica", true)]
+    [InlineData("BOLSA 15x20", true)]
+    [InlineData("bolsa rojo", false)]
+    public void Busqueda_sin_tildes_y_por_palabras(string filtro, bool esperado) =>
+        Assert.Equal(esperado, TiendaBolsas.Core.Reglas.Texto.Coincide(filtro, "Bolsa hermética 15x20", "Transparente"));
+}
