@@ -251,6 +251,8 @@ public class Configuracion : EntidadBase
     public string? ApiToken { get; set; }
     public string? Impresora { get; set; }
     public string PieTicket { get; set; } = "¡Gracias por su compra!";
+    /// <summary>58 u 80 mm según la ticketera.</summary>
+    public int AnchoTicketMm { get; set; } = 80;
     public string? CarpetaBackup { get; set; }
     public DateTime? UltimoBackup { get; set; }
 

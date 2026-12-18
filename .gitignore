@@ -7,3 +7,6 @@ obj/
 *.db-wal
 TestResults/
 capturas/
+disenio.db
+publicar/
+instalador/Salida/

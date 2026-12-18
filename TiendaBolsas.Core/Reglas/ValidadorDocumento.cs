@@ -2,6 +2,9 @@ namespace TiendaBolsas.Core.Reglas;
 
 public static class ValidadorDocumento
 {
+    /// <summary>RUC de ejemplo con el que se crea la base de datos hasta que el dueño ponga el suyo.</summary>
+    public const string RucPendiente = "10000000001";
+
     public static bool EsDniValido(string? dni) =>
         !string.IsNullOrWhiteSpace(dni) && dni.Length == 8 && dni.All(char.IsDigit);
 

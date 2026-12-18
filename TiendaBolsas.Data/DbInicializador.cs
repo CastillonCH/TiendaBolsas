@@ -7,12 +7,33 @@ namespace TiendaBolsas.Data;
 
 public static class DbInicializador
 {
+    /// <summary>
+    /// Bases creadas por versiones de prueba sin migraciones: se renombran (no se borran) para crear una nueva.
+    /// </summary>
+    public static void ApartarBaseSinMigraciones(string rutaBaseDatos)
+    {
+        if (!File.Exists(rutaBaseDatos)) return;
+        bool tieneHistorial;
+        using (var cn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={rutaBaseDatos};Pooling=False"))
+        {
+            cn.Open();
+            using var cmd = cn.CreateCommand();
+            cmd.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='__EFMigrationsHistory'";
+            tieneHistorial = Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+        }
+        if (tieneHistorial) return;
+        var destino = Path.ChangeExtension(rutaBaseDatos, $".anterior_{DateTime.Now:yyyyMMddHHmmss}.db");
+        File.Move(rutaBaseDatos, destino);
+        foreach (var extra in new[] { "-wal", "-shm" })
+            if (File.Exists(rutaBaseDatos + extra)) File.Delete(rutaBaseDatos + extra);
+    }
+
     /// <param name="usuariosDemo">Crea admin/admin123 y vendedor/venta123. Solo para demostración y pruebas:
     /// en uso real la primera vez se pide crear la cuenta del administrador.</param>
     public static async Task InicializarAsync(IDbContextFactory<AppDbContext> factory, bool datosDemo = true, bool usuariosDemo = true)
     {
         await using var db = await factory.CreateDbContextAsync();
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
 
         if (await db.Configuraciones.AnyAsync()) return;
@@ -27,7 +48,7 @@ public static class DbInicializador
         db.Configuraciones.Add(new Configuracion
         {
             Id = 1,
-            Ruc = "10000000001",
+            Ruc = ValidadorDocumento.RucPendiente,
             RazonSocial = "MI TIENDA DE BOLSAS",
             NombreComercial = "Bolsas & Empaques",
             Direccion = "Mercado Central, Puesto 000 - Lima",
