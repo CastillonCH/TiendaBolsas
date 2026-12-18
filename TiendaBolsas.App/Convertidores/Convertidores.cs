@@ -166,8 +166,9 @@ public class EnumTextoConverter : IValueConverter
         RegimenTributario.Especial => "Régimen Especial (RER)",
         RegimenTributario.General => "Régimen General",
         RolUsuario.Administrador => "Administrador",
-        ModoFacturacion.Simulado => "Simulado (pruebas, sin SUNAT)",
-        ModoFacturacion.Nubefact => "Nubefact (OSE/PSE)",
+        ModoFacturacion.Simulado => "Modo de prueba (sin SUNAT)",
+        ModoFacturacion.Nubefact => "Emisión real con Nubefact",
+        ModoFacturacion.Desactivada => "Solo notas de venta",
         _ => value.ToString() ?? ""
     };
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();

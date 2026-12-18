@@ -40,12 +40,17 @@ public class TicketService(IConfiguracionService configuracion)
         if (!string.IsNullOrWhiteSpace(c.Telefono)) Parrafo(doc, $"Telf: {c.Telefono}", 10, false, TextAlignment.Center);
         Linea(doc);
 
+        // Comprobante de prueba: nunca debe parecer uno real.
+        var esPrueba = v.TipoComprobante != TipoComprobante.NotaVenta &&
+                       (v.Comprobante?.EsPrueba == true ||
+                        (c.ModoFacturacion == ModoFacturacion.Simulado && v.Comprobante?.Estado != EstadoComprobante.Aceptado));
         var titulo = v.TipoComprobante switch
         {
-            TipoComprobante.Boleta => "BOLETA DE VENTA ELECTRÓNICA",
-            TipoComprobante.Factura => "FACTURA ELECTRÓNICA",
+            TipoComprobante.Boleta => esPrueba ? "BOLETA DE PRUEBA" : "BOLETA DE VENTA ELECTRÓNICA",
+            TipoComprobante.Factura => esPrueba ? "FACTURA DE PRUEBA" : "FACTURA ELECTRÓNICA",
             _ => "NOTA DE VENTA"
         };
+        if (esPrueba) Parrafo(doc, "*** SIN VALOR TRIBUTARIO ***", 12, true, TextAlignment.Center);
         Parrafo(doc, titulo, 12, true, TextAlignment.Center);
         Parrafo(doc, v.NumeroCompleto, 12, true, TextAlignment.Center);
         Linea(doc);
@@ -89,7 +94,12 @@ public class TicketService(IConfiguracionService configuracion)
             Total(doc, p.Medio == MedioPago.Credito ? "CRÉDITO" : p.Medio.ToString().ToUpper(), p.Medio == MedioPago.Efectivo ? p.Monto + v.Vuelto : p.Monto);
         if (v.Vuelto > 0) Total(doc, "VUELTO", v.Vuelto);
 
-        if (v.TipoComprobante != TipoComprobante.NotaVenta)
+        if (esPrueba)
+        {
+            Linea(doc);
+            Parrafo(doc, "Comprobante generado en MODO PRUEBA. No fue enviado a SUNAT y no sustenta gasto ni crédito fiscal.", 9, true, TextAlignment.Center);
+        }
+        else if (v.TipoComprobante != TipoComprobante.NotaVenta)
         {
             Linea(doc);
             var qr = v.Comprobante?.CadenaQr ?? ReglasComprobante.CadenaQr(c, v);
@@ -101,7 +111,9 @@ public class TicketService(IConfiguracionService configuracion)
         }
         else
         {
-            Parrafo(doc, "Documento interno, no válido como comprobante de pago. Solicite su boleta.", 8, false, TextAlignment.Center);
+            Parrafo(doc, c.EmiteElectronicos
+                ? "Documento interno, no válido como comprobante de pago. Solicite su boleta."
+                : "Documento interno, no válido como comprobante de pago.", 8, false, TextAlignment.Center);
         }
         if (v.Estado == EstadoVenta.Anulada) Parrafo(doc, "*** ANULADO ***", 14, true, TextAlignment.Center);
         Linea(doc);

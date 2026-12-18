@@ -49,7 +49,7 @@
                             <DataGridTextColumn Header="Tipo" Binding="{Binding TipoComprobante, Converter={StaticResource EnumTexto}}" Width="105"/>
                             <DataGridTextColumn Header="Cliente" Binding="{Binding Cliente.Nombre}" Width="*"/>
                             <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=N2}" Width="80"/>
-                            <DataGridTemplateColumn Header="Estado" Width="120">
+                            <DataGridTemplateColumn Header="Estado" Width="170">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal">
@@ -60,6 +60,11 @@
                                             <Border Style="{StaticResource Insignia}" Background="{Binding Comprobante.Estado, Converter={StaticResource EstadoFondo}}"
                                                     Visibility="{Binding Comprobante, Converter={StaticResource VisibleSi}}">
                                                 <TextBlock Text="{Binding Comprobante.Estado}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Comprobante.Estado, Converter={StaticResource EstadoTexto}}"/>
+                                            </Border>
+                                            <Border Style="{StaticResource Insignia}" Background="{StaticResource AdvertenciaClaro}" Margin="4,0,0,0"
+                                                    Visibility="{Binding Comprobante.EsPrueba, Converter={StaticResource VisibleSi}, FallbackValue=Collapsed}"
+                                                    ToolTip="Generado en modo de prueba: no se envió a SUNAT">
+                                                <TextBlock Text="PRUEBA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Advertencia}"/>
                                             </Border>
                                         </StackPanel>
                                     </DataTemplate>
