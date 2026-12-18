@@ -13,7 +13,7 @@
                 <TextBlock Text="Abrir caja" Style="{StaticResource H1}" HorizontalAlignment="Center" Margin="0,16,0,4"/>
                 <TextBlock Text="Indica con cuánto sencillo empiezas el día." Style="{StaticResource Secundario}" HorizontalAlignment="Center"/>
                 <TextBlock Text="Monto inicial (S/)" Style="{StaticResource Etiqueta}" Margin="0,24,0,5"/>
-                <TextBox Text="{Binding MontoApertura}" FontSize="22" FontWeight="SemiBold" HorizontalContentAlignment="Center" Padding="10,12"/>
+                <TextBox a:Ayuda.Numerico="True" Text="{Binding MontoApertura}" FontSize="22" FontWeight="SemiBold" HorizontalContentAlignment="Center" Padding="10,12"/>
                 <Button Content="Abrir caja" Style="{StaticResource BotonPrimario}" a:Ayuda.Icono="&#xE785;" Command="{Binding AbrirCommand}"
                         Margin="0,20,0,0" Padding="16,13" FontSize="15" HorizontalContentAlignment="Center"/>
             </StackPanel>

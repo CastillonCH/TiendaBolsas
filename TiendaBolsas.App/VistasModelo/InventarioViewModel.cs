@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TiendaBolsas.App.Servicios;
 using TiendaBolsas.Core.Entidades;
 using TiendaBolsas.Core.Interfaces;
+using TiendaBolsas.Core.Reglas;
 
 namespace TiendaBolsas.App.VistasModelo;
 
@@ -42,8 +43,7 @@ public partial class InventarioViewModel(IProductoService productos, IInventario
         if (SoloStockBajo) q = q.Where(p => p.StockBajo);
         if (!string.IsNullOrWhiteSpace(Busqueda))
         {
-            var f = Busqueda.Trim().ToLower();
-            q = q.Where(p => p.Nombre.ToLower().Contains(f) || p.Codigo.ToLower().Contains(f));
+            q = q.Where(p => Texto.Coincide(Busqueda, p.Nombre, p.Codigo, p.Medida, p.Color, p.Categoria?.Nombre));
         }
         Productos.Clear();
         foreach (var p in q.OrderBy(p => p.StockBajo ? 0 : 1).ThenBy(p => p.Nombre)) Productos.Add(p);

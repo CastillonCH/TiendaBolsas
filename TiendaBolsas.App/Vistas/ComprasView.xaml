@@ -66,14 +66,14 @@
                             <DataGridTemplateColumn Header="Cantidad" Width="85">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBox Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" HorizontalContentAlignment="Right"/>
+                                        <TextBox a:Ayuda.Numerico="True" Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" HorizontalContentAlignment="Right"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Costo c/u (S/)" Width="105">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBox Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" HorizontalContentAlignment="Right"/>
+                                        <TextBox a:Ayuda.Numerico="True" Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" HorizontalContentAlignment="Right"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>

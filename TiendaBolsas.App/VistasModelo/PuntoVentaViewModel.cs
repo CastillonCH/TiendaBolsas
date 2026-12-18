@@ -141,10 +141,9 @@ public partial class PuntoVentaViewModel(
         if (CategoriaSeleccionada is { Id: > 0 } cat) q = q.Where(p => p.CategoriaId == cat.Id);
         if (!string.IsNullOrWhiteSpace(Busqueda))
         {
-            var f = Busqueda.Trim().ToLower();
-            q = q.Where(p => p.Nombre.ToLower().Contains(f) || p.Codigo.ToLower().Contains(f)
-                             || (p.Medida ?? "").ToLower().Contains(f) || (p.Color ?? "").ToLower().Contains(f)
-                             || p.Presentaciones.Any(x => x.CodigoBarras == Busqueda.Trim()));
+            var codigo = Busqueda.Trim();
+            q = q.Where(p => Texto.Coincide(Busqueda, p.Nombre, p.Codigo, p.Medida, p.Color, p.Material, p.Categoria?.Nombre)
+                             || p.Presentaciones.Any(x => x.CodigoBarras == codigo));
         }
         Productos.Clear();
         foreach (var p in q) Productos.Add(p);

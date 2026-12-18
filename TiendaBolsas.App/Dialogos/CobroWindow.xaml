@@ -57,7 +57,7 @@
                 </Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="Efectivo recibido" Style="{StaticResource Etiqueta}"/>
-                    <TextBox x:Name="TxtEfectivo" Text="{Binding Efectivo, UpdateSourceTrigger=PropertyChanged, Delay=300}"
+                    <TextBox a:Ayuda.Numerico="True" x:Name="TxtEfectivo" Text="{Binding Efectivo, UpdateSourceTrigger=PropertyChanged, Delay=300}"
                              FontSize="18" FontWeight="SemiBold" HorizontalContentAlignment="Right" a:Ayuda.Icono="&#xE8C7;"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2">
@@ -78,19 +78,19 @@
 
                 <StackPanel Grid.Row="1" Margin="0,12,0,0">
                     <TextBlock Text="Yape" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding Yape, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Yape, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,12,0,0">
                     <TextBlock Text="Plin" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding Plin, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Plin, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Margin="0,12,0,0">
                     <TextBlock Text="Tarjeta" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding Tarjeta, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Tarjeta, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"/>
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,12,0,0">
                     <TextBlock Text="Crédito (queda como deuda)" Style="{StaticResource Etiqueta}"/>
-                    <TextBox Text="{Binding Credito, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"
+                    <TextBox a:Ayuda.Numerico="True" Text="{Binding Credito, UpdateSourceTrigger=PropertyChanged, Delay=300}" HorizontalContentAlignment="Right"
                              IsEnabled="{Binding PermiteCredito}"/>
                 </StackPanel>
                 <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,12,0,0">

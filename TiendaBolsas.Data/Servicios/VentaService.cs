@@ -15,6 +15,8 @@ public class VentaService(IDbContextFactory<AppDbContext> factory, Sesion sesion
         if (r.Items.Count == 0) return Resultado<Venta>.Falla("El carrito está vacío.");
         if (r.Items.Any(i => i.Cantidad <= 0 || i.PrecioUnitario < 0))
             return Resultado<Venta>.Falla("Hay productos con cantidad o precio no válido.");
+        if (r.Items.Any(i => i.Cantidad != Math.Floor(i.Cantidad)))
+            return Resultado<Venta>.Falla("Las cantidades deben ser números enteros.");
 
         var total = CalculadoraPrecios.Redondear(r.Items.Sum(i => i.Cantidad * i.PrecioUnitario));
         if (total <= 0) return Resultado<Venta>.Falla("El total debe ser mayor a cero.");
